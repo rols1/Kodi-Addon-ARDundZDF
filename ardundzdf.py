@@ -50,9 +50,9 @@ import resources.lib.epgRecord as epgRecord
 # +++++ ARDundZDF - Addon Kodi-Version, migriert von der Plexmediaserver-Version +++++
 
 # VERSION -> addon.xml aktualisieren
-# 	<nr>382</nr>										# Numerierung für Einzelupdate
+# 	<nr>383</nr>										# Numerierung für Einzelupdate
 VERSION = '5.5.6'
-VDATE = '09.11.2026' 
+VDATE = '01.12.2026' 
 
 
 # (c) 2019 by Roland Scholz, rols1@gmx.de
@@ -3508,31 +3508,6 @@ def ARDSportWDR():
 		fparams=fparams, tagline=tag)	
 	'''
 
-	title = u"Event: [B]Leichtathletik-EM 2026[/B]"			# Leichtathletik-EM 2026
-	tag = u"[B]10. - 16. August 2026[/B]"
-	summ = u"Leichtathletik-EM 2026 in Birmingham: News, Livestreams, Ergebnisse."
-	cacheID = "Leichtathletik_EM_2026"
-	img = "https://images.sportschau.de/image/0aedbdbe-27d9-4684-ad38-3f900bbd0fa7/AAABnitnzZA/AAABnSSvrFg/16x9-big/alexanderstadium-100.jpg?width=1280"
-	path = "https://www.sportschau.de/leichtathletik/em"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag, summary=summ)	
-		
-	title = u"Event: [B]Tour de France Femmes 2026[/B]"			# Tour de France Femmes 2026
-	tag = u"[B]01. - 09. August 2026[/B]"
-	summ = u"Tour de France ab 1. August 2026: News, Videos, Rennberichte und Ergebnisse."
-	cacheID = "Sport_TourdeFemmes_2026"
-	img = "https://images.sportschau.de/image/5e488d45-7e8c-4ec6-9d90-b10cb3a43233/AAABmFYacUk/AAABnSSvrFg/16x9-big/tdff-peloton-etappe-7-100.jpg?width=1280"
-	path = "https://www.sportschau.de/radsport/tourdefrance-femmes"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag, summary=summ)	
-		
-
 	#---------------------------------------------------------	Großevents Ende
 
 	title = u"Event-Archiv"									# Buttons für ältere Events	
@@ -3597,7 +3572,8 @@ def ARDSportWDR():
 	xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
 #---------------------------------------------------------------------------------------------------
 # Event-Archiv
-#	Buttons für ältere Events
+#	Buttons für ältere Events, max. 1 Jahr, Ausnahme: 4- und 2-jährige
+#		Events, z.B. Olympiade, Fußball WM
 #	Für Events älter als 1 Jahr als Bild logo-sportschau-100.jpg verwenden
  
 def ARDSportWDRArchiv(): 
@@ -3610,6 +3586,30 @@ def ARDSportWDRArchiv():
 	logo = base + "/image/3fbb1eaf-fb0a-4f1b-a5a9-44a643839cd5/AAABgTjL3GM/AAABgPp7Db4/16x9-1280/sportschau-logo-sendung-100.jpg"
 	
 # ---------------------------------------------------------------------- 2026
+
+	title = u"Event: [B]Leichtathletik-EM 2026[/B]"			# Leichtathletik-EM 2026
+	tag = u"[B]10. - 16. August 2026[/B]"
+	summ = u"Leichtathletik-EM 2026 in Birmingham: News, Livestreams, Ergebnisse."
+	cacheID = "Leichtathletik_EM_2026"
+	img = logo
+	path = "https://www.sportschau.de/leichtathletik/em"
+	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
+	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
+		(quote(title), quote(path))
+	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
+		fparams=fparams, tagline=tag, summary=summ)	
+		
+	title = u"Event: [B]Tour de France Femmes 2026[/B]"			# Tour de France Femmes 2026
+	tag = u"[B]01. - 09. August 2026[/B]"
+	summ = u"Tour de France ab 1. August 2026: News, Videos, Rennberichte und Ergebnisse."
+	cacheID = "Sport_TourdeFemmes_2026"
+	img = logo
+	path = "https://www.sportschau.de/radsport/tourdefrance-femmes"
+	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
+	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
+		(quote(title), quote(path))
+	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
+		fparams=fparams, tagline=tag, summary=summ)	
 
 	title = u"Event: [B]FIFA WM 2026[/B]"					# FIFA WM 2026
 	tag = u"[B]11.Juni - 26. Juli 2026[/B] in Kanada, Mexiko und USA"
@@ -3695,16 +3695,6 @@ def ARDSportWDRArchiv():
 	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
 		fparams=fparams, tagline=tag)	
 
-	title = u"Event: [B]Tour de France 2025[/B]"					# Großevent	(nur 1 Jahr archivieren!)
-	tag = u"Tour de France ab 5. Juli: News, Videos, Rennberichte und Ergebnisse"
-	cacheID = "Sport_TourdeFrance_2025"
-	img = logo
-	path = "https://www.sportschau.de/radsport/tourdefrance/index.html"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
 
 	title = u"Event: [B]UEFA Frauen-EM 2025[/B]"						# Großevent	
 	tag = u"Die UEFA Frauen-EM 2025 findet vom 2. bis zum 27. Juli in der Schweiz statt. Die wichtigsten Informationen zum Turnier finden Sie auf Sportschau.de."
@@ -3719,101 +3709,11 @@ def ARDSportWDRArchiv():
 
 # ---------------------------------------------------------------------- 2024
 
-	title = u"Event: [B]Tour de France Femmes 2024[/B]"					# Großevent	
-	tag = u"Tour de France Femmes 2024, Rennberichte, Analysen, Bilder, Ergebnisse und Wertungen zu allen Etappen"
-	cacheID = "Sport_TourdeFemmes_2024"
-	img = logo
-	path = "https://www.sportschau.de/radsport/tourdefrance-femmes"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)
-
 	title = u"Event: [B]OLYMPIA 2024[/B]"							# Großevent	
 	tag = u"Alles zu den Olympischen Spielen 2024 Paris - News, Ergebnisse, Livestreams"
 	cacheID = "Sport_OLYMPIA_2024"
 	img = logo
 	path = "https://www.sportschau.de/olympia/index.html"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
-
-	title = u"Event: [B]UEFA EURO 2024[/B]"							# Großevent	
-	tag = u"Alle Infos zur UEFA EURO 2024 | sportschau.de"
-	cacheID = "UEFA_EURO"
-	img = logo
-	path = "https://www.sportschau.de/fussball/uefa-euro-2024"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
-
-	title = u"Event: [B]TOUR DE FRANCE FEMMES 2024[/B]"					# Großevent	
-	tag = u"Rennberichte, Analysen, Bilder, Ergebnisse und Wertungen zu allen Etappen der Tour de France Femmes 2024."
-	cacheID = "Sport_FRANCEFEMMES"
-	img = logo
-	path = "https://www.sportschau.de/radsport/alles-zur-tour-de-france-femmes-2024,tour-de-femmes-100.html"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
-
-# ---------------------------------------------------------------------- 2023
-
-	title = u"Event: [B]Basketball-WM 2023[/B]"							# Großevent	
-	tag = u"Aktuelle News zur Basketball-WM 2023 | sportschau.de"
-	cacheID = "BasketballWM"
-	img = "https://images.sportschau.de/image/80041de3-f096-423f-9884-a227122f0ddf/AAABgUiU4GI/AAABkZLhkrw/16x9-1280/logo-sportschau-100.jpg"
-	path = "https://www.sportschau.de/basketball/wm-maenner"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
-
-	title = u"Event: [B]Radsport: Deutschland Tour 2023[/B]"			# Großevent	
-	tag = u"Livestreams, Rennberichte, Analysen, Videos, Ergebnisse zur Deutschland Tour."
-	cacheID = "DTOUR"
-	img = logo
-	path = "https://www.sportschau.de/radsport/deutschland-tour/"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
-
-	title = u"Event: [B]Hockey-EM 2023 der Männer und Frauen[/B]"		# Großevent	
-	tag = u"Aktuelle News zur Hockey-EM 2023 in Mönchengladbach | sportschau.de."
-	cacheID = "HockeyEM"
-	img = logo
-	path = "https://www.sportschau.de/hockey/feldhockey-em-index-100.html"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
-
-	title = u"Event: [B]FIFA Frauen WM 2023[/B]"						# Großevent	
-	tag = u"32 Mannschaften spielen im Juli und August in Australien und Neuseeland um den Fußball-WM-Titel der Frauen."
-	cacheID = "Sport_WMFrauen"
-	img = logo
-	path = "https://www.sportschau.de/fussball/fifa-frauen-wm"
-	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
-	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
-		(quote(title), quote(path))
-	addDir(li=li, label=title, action="dirList", dirID="ARDSportMedia", fanart=img, thumb=img, 
-		fparams=fparams, tagline=tag)	
-
-	title = u"Event: [B]Handball-WM 2023 in Polen und Schweden[/B]"		# Großevent	
-	tag = u"Nachrichten, Berichte, Interviews und Ergebnisse zur Handball-WM 2023 in Polen und Schweden mit dem DHB-Team."
-	cacheID = "Sport_WMHandball"
-	img = logo
-	path = "https://www.sportschau.de/handball/wm"
 	title=py2_encode(title); path=py2_encode(path); img=py2_encode(img);
 	fparams="&fparams={'li': '', 'title': '%s', 'page': '', 'path': '%s'}" %\
 		(quote(title), quote(path))
@@ -5355,8 +5255,8 @@ def DownloadExtern(url, title, dest_path, key_detailtxt, sub_path=''):
 #	Download-Routine für Bilder: thread_getpic
 # vorh. Dateien werden überschrieben (wie früher mit curl/wget).
 # Aufrufer: DownloadExtern, Podcontent.DownloadStart (mit 
-#	path_url_list + timemark)
-# 	notice triggert die Dialog-Ausgabe.
+#	path_url_list + timemark), DownloadStaffel.
+# notice triggert die Dialog-Ausgabe.
 # Alternativen für urlretrieve (legacy): wget-Modul oder 
 #	Request (stackoverflow: alternative-of-urllib-urlretrieve-in-python-3-5)
 # 25.01.2022 hinzugefügt nach Ende Einzeldownload: Entfernung Lock DL_CHECK, 
@@ -5369,8 +5269,8 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 
 	icon = R('icon-downl-dir.png')
 	try:
-		if path_url_list:									# Sammeldownloads (Podcast)
-			if len(path_url_list) > 1:						# bei 1 Datei nicht nachfragen
+		if path_url_list:									# Sammeldownloads (Podcast,
+			if len(path_url_list) > 0:						# DownloadStaffel)
 				msg1 = 'Starte Download im Hintergrund'		
 				msg2 = 'Anzahl der Dateien: %s' % len(path_url_list)
 				msg3 = 'Ablage: ' + SETTINGS.getSetting('pref_download_path')
@@ -5382,7 +5282,12 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			for item in path_url_list:
 				cnt=cnt+1
 				msg1 = u"Download aktuell:"
-				msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
+				# Videoformate bei Bedarf erweitern. Bisher (2026) genügt
+				#	webm auch für VP8/Vorbis und VP9/Opus. 
+				if item.endswith(".mp4") or item.endswith(".webm"):
+					msg2 = "Video: %d von %d" % (cnt, len(path_url_list))
+				else:
+					msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
 				xbmcgui.Dialog().notification(msg1,msg2,icon,2000,sound=False)
 				PLog(item)
 				path, url = item.split('|')	
@@ -8450,7 +8355,6 @@ def ZDF_Kat(title):
 	title = py2_encode(title)
 	fparams="&fparams={'title': '%s', 'DictID': '%s'}" %\
 		(quote(title), DictID)
-#		(quote(title), "ZDF_KATWEB")
 	addDir(li=li, label=title, action="dirList", dirID="ZDF_Kat_Plus", fanart=fanart, 
 		thumb=thumb, tagline=tag, fparams=fparams)
 	
@@ -8459,7 +8363,6 @@ def ZDF_Kat(title):
 	title = py2_encode(title)
 	fparams="&fparams={'title': '%s', 'DictID': '%s'}" %\
 		(quote(title), DictID)
-#		(quote(title), "ZDF_KATWEB")
 	addDir(li=li, label=title, action="dirList", dirID="ZDF_Kat_Plus", fanart=fanart, 
 		thumb=thumb, tagline=tag, fparams=fparams)
 			
@@ -9278,7 +9181,7 @@ def ZDF_KatSerie(title, path, typ, sid, endCursor=""):
 	PLog(str(header)[:80])
 	snr = header["number"]
 	episodes = header["episodes"]["nodes"]
-	cnt=0; fcnt=0
+	cnt=0; fcnt=0; downl_list=[];								# downl_list: Sammel-Downloads
 	
 	for item in episodes:										# s. ZDF_Graphql_get_seasons			
 		if SETTINGS.getSetting('pref_usefilter') == 'true':			# Ausschluss-Filter
@@ -9314,11 +9217,14 @@ def ZDF_KatSerie(title, path, typ, sid, endCursor=""):
 		descr_par = descr.replace("\n", "||")
 		scms_id=""
 	
+		downl_list.append("%s#%s#%s#%s" % (title, tag,descr, url))
+
 		url=py2_encode(url); title=py2_encode(title);
 		fparams="&fparams={'path': '%s','title': '%s'}" % (quote(url), quote(title))
 		PLog("fparams: " + unquote(fparams))
 		addDir(li=li2, label=label, action="dirList", dirID="ZDF_getApiStreams", fanart=img, thumb=img, 
 			fparams=fparams, tagline=tag, summary=descr, mediatype=mediatype)
+		
 			
 	if fcnt > 0:													# Info gefiltert-Zähler
 		icon = R("icon-filter.png")
@@ -9340,6 +9246,17 @@ def ZDF_KatSerie(title, path, typ, sid, endCursor=""):
 			(quote(title), quote(path), typ, sid, endCursor)
 		addDir(li=li, label=title, action="dirList", dirID="ZDF_KatSerie", fanart=img, 
 			thumb=img, tagline=tag, fparams=fparams)
+		
+	if len(downl_list) > 0:											# Button Staffel-Download
+		DictID = "ZDF_dlist_%s" % season_id
+		Dict('store', DictID, downl_list)
+		title=u'[B]Download! Gesamte Staffel speichern?[/B]'
+		summ = u'[B]Download[/B] von insgesamt [B]%s[/B] Folge(n)' % len(downl_list)
+
+		title_org=py2_encode(title_org)
+		fparams="&fparams={'title': '%s', 'DictID': '%s'}" % (title_org, DictID)
+		addDir(li=li, label=title, action="dirList", dirID="resources.lib.tools.DownloadStaffel", 
+			fanart=R(ICON_DOWNL), thumb=R(ICON_DOWNL), fparams=fparams, summary=summ)
 
 	xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)	
 
@@ -9675,7 +9592,8 @@ def ZDF_getKat_content_details(obj, mode="img"):
 
 			img_alt = u"[B]Bild: [/B]%s" % image["altText"]
 			PLog("img_alt_raw: " + img_alt)
-			img_alt = repl_json_chars(img_alt)			# Bildtext EPG: doppelt kodierte UTF-8-Zeichen
+			img_alt = transl_doubleUTF8(img_alt)		# Bildtext EPG: doppelt kodierte UTF-8-Zeichen
+			img_alt = repl_json_chars(img_alt)
 			
 			if img_alt == "None":
 				img_alt=""
@@ -11310,9 +11228,11 @@ def ZDF_getApiStreams(path, title, gui=True):
 		msg2="Videodaten fehlen!"
 		if "livestream-" in path_org or "-live-" in path_org:
 			msg2="%s Sendezeit prüfen!" % msg2
-		msg1 = "ZDF_getApiStreams:"	
-		xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),3000, sound=True)	# Playlist-Blockade vermeiden, s.o.												
-		return	
+		msg1 = "ZDF_getApiStreams:"
+		PLog("%s | %s" % (msg1, msg2))
+		if gui:
+			xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),3000, sound=True)	# Playlist-Blockade vermeiden, s.o.												
+			return	
 
 	PLog("thumb: " + thumb)										
 	if "icon-bild-fehlt" in thumb:
@@ -11355,8 +11275,10 @@ def ZDF_getApiStreams(path, title, gui=True):
 	page=page.replace('" :', '":'); page=page.replace('": "', '":"')  # Formatanpassung für get_form_streams
 	if not page:
 		msg2 = "Fehler: " + msg
-		xbmcgui.Dialog().notification(msg1_def,msg2,R(ICON_INFO),3000, sound=True)													
-		return											
+		PLog("%s | %s" % (msg1_def, msg2))
+		if gui:
+			xbmcgui.Dialog().notification(msg1_def,msg2,R(ICON_INFO),3000, sound=True)													
+			return											
 	
 	
 	# folgende Metadaten sind nicht mehr im Graphql-Output enthalten:
@@ -11501,12 +11423,12 @@ def ZDF_getApiStreams(path, title, gui=True):
 			MyDialog(msg1, msg2, '')
 
 		return HLS_List, MP4_List, HBBTV_List
-	
-	Plot  = "%s||||%s" % (tag, summ)
-	build_Streamlists_buttons(li,title_org,thumb,geoblock,Plot,sub_path,\
-		HLS_List,MP4_List,HBBTV_List,ID,HOME_ID)
 
-	if gui:											# ohne Gui
+	if gui:
+		# build_Streamlists_buttons: bei Sofortstart -> PlayVideo_Direct 
+		Plot  = "%s||||%s" % (tag, summ)
+		build_Streamlists_buttons(li,title_org,thumb,geoblock,Plot,sub_path,\
+			HLS_List,MP4_List,HBBTV_List,ID,HOME_ID)
 		xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
 	else:
 		return HLS_List, MP4_List, HBBTV_List		# für get_streams_from_link

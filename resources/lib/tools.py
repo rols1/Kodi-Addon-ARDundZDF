@@ -7,8 +7,8 @@
 #		Filterliste, Suchwortliste
  
 ################################################################################
-# 	<nr>28</nr>								# Numerierung für Einzelupdate
-#	Stand: 25.09.2026
+# 	<nr>29</nr>								# Numerierung für Einzelupdate
+#	Stand: 01.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
@@ -40,11 +40,15 @@ import time, datetime
 # Addonmodule:
 from resources.lib.util import *
 import resources.lib.EPG as EPG
+import resources.lib.Podcontent as Podcontent
+from ardundzdf import ZDF_getApiStreams
+from resources.lib.ARDnew import ARDStartSingle
 
 # Globals
 ICON_FILTER		= 'icon-filter.png'
 ICON_DIR_FOLDER	= "Dir-folder.png"
 ICON_INFO 		= "icon-info.png"
+ICON_WARNING 	= "icon-warning.png"
 
 MAX_LEN 		= 24	
 
@@ -593,6 +597,148 @@ def refresh_epg():
 	
 	EPG.thread_getepg(EPGACTIVE, DICTSTORE, PLAYLIST)
 	return
+
+#----------------------------------------------------------------
+# Aufruf: ZDF_KatSerie, 
+# Multiple-Dowload für Videos einer Staffel DictID -> downl_list
+# Mitnutzung Podcontent.DownloadStart für Übergabe der Url-Liste
+#	(Format wie Podcontent.DownloadMultiple).
+# Vorerst tag und descr. in downl_list (DictID) nicht genutzt.
+#
+def DownloadStaffel (title, DictID):
+	PLog('DownloadStaffel: %s | %s' % (DictID, title))
+	title_org=title
+	downl_list = Dict("load", DictID)
+	myqual = SETTINGS.getSetting('pref_direct_quality')		# aktuelle Videoqualität
+	PLog(downl_list); PLog(myqual)
+	
+	dest_path = SETTINGS.getSetting('pref_download_path')	# Setting Downloadverzeichnis prüfen	
+	if os.path.isdir(dest_path)	== False:					
+		msg1='Downloadverzeichnis nicht gefunden:'	
+		msg2=dest_path
+		MyDialog(msg1, msg2, '')		
+		return	
+	
+	heading = u"Videoqualität MP4-Download (Mindestaufl.)"
+	if "auto (nur HLS)" in myqual:							# Angebot "1280x720" bei HLS-auto
+		msg1 = u"Die voreingestellte Videoqualität [B]%s[/B] ist für den MP4-Download nicht zugelassen." % myqual
+		myqual = "1280x720"
+		msg2 = u"Die Auflösung [B]%s[/B] nutzen oder die Settings öffnen?" % myqual
+	else:
+		msg1 = u"Voreingestellte Videoqualität [B]%s[/B] beibehalten oder die Settings öffnen?" % myqual
+		msg2 = ""
+	del_ret = MyDialog(msg1=msg1, msg2=msg2, msg3='', ok=False, cancel=u'Settings öffnen', yes=myqual, heading=heading)
+	PLog(del_ret)											# myqual, False
+	
+	if del_ret == False:									# Setting Videoqualität ändern		
+		myqual = SETTINGS.getSetting('pref_direct_quality')
+		xbmcaddon.Addon().openSettings()
+		Setting = xbmcaddon.Addon()							# neue Instanz nötig, sonst alte Werte
+		myqual = Setting.getSetting('pref_direct_quality')
+		if "auto (nur HLS)" in myqual:						# immer noch HLS-auto -> Abbruch
+			msg1=u'Videoqualität [B]%s[/B]' % myqual
+			msg2= u"für MP4-Download nicht zugelassen"
+			MyDialog(msg1, msg2, '')		
+			return
+	
+		msg1 = u"Videoqualität [B]%s[/B] nutzen oder Abbruch?" % myqual	
+		del_ret = MyDialog(msg1=msg1, msg2='', msg3='', ok=False, cancel=u'Abbruch', yes=myqual, heading=heading)
+		PLog(del_ret)
+		if del_ret == False:
+			return		
+
+	# -----------------------------------------------------		# 1. Streams holen + Abgleich mit Setting
+	PLog("search_wished_streams:")
+	new_downl_list = []; cnt=1
+								
+	for item in downl_list:
+		mywidth = myqual.split("x")[0]
+		PLog("mywidth: " + mywidth)
+		msg1 = u"DownloadSerie:"
+		msg2 = u"suche %d. %ser Stream ..." % (cnt, mywidth)
+		xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),2000,sound=False)
+		cnt=cnt+1
+													
+		title, tag, descr, path = item.split("#")
+		if "prod-futura" in path:								# ZDF futura-Api
+			# gui=False: ohne build_Streamlists_buttons (-> PlayVideo_Direct
+			#	bei Sofortstart)
+			HLS_List, MP4_List, HBBTV_List = ZDF_getApiStreams(path, title, gui=False)
+		elif DictID.startswith("ARD"):							# ARD-Api
+			HLS_List, MP4_List, HBBTV_List = ARDStartSingle(path, title, gui=False)	# FSK 16: leer möglich
+		else:
+			continue
+		
+		# Sortierung nach width: ** Auflösung 960x540 **
+		MP4_List = sorted(MP4_List,key=lambda x: int(re.search(r'sung (\d+)x', x).group(1)))
+		PLog("sorted: " + str(MP4_List))
+
+		if len(MP4_List) > 0:
+			stream = MP4_List[-1]								# Default: Element mit kleinster Auflösung	
+			for line in MP4_List:
+				width = re.search(r'sung (\d+)x', line).group(1)
+				PLog("mywidth: %s, width: %s" % (mywidth, width))
+				if int(width) >= int(mywidth):
+					stream = item								# kompl.: Titel, tag, descr, Stream
+					break		
+			# PLog("Stream: %s | " + line)
+			new_downl_list.append(line)							# bei Bedarf tag + descr. anhängen
+				
+	# -----------------------------------------------------		# 2. Übergabe zum Download
+	# Nutzung Podcast-Funktionen: DownloadStart, DownloadMultiple teilw.
+	# Dateiname hier immer Videotitel, unabhängig vom Setting pref_generate_filenames
+	PLog("new_downl_list: " + str(new_downl_list))
+	missing_pat=False
+	path_url_list = []											# für int. Download
+	for item in new_downl_list:
+		meta, url = item.split("#")
+		# Bsp. meta:
+		# meta: MP4, [B]TV-Ton deu[/B] | veryhigh ** Auflösung 960x540 ** Politik | frontal |S01E01 | Schüsse in der Nacht
+ 		#		MP4: [B]Normal, SD 360p, 16:9, audio: standard/deu[/B] ** Auflösung 640x360 ** S01E31 | Bei Einbruch Mord – Nord bei Nordwest 	
+
+		title = meta.split("**")[-1]
+		if not check_pattern(title):							# holt Staffel-Folgen-Muster
+			missing_pat = True
+
+		dfname = make_filenames(py2_encode(title.strip()))				
+		
+		# Format path_url_list wie Podcontent.DownloadMultiple
+		# path_url_list: Zieldatei_kompletter_Pfad|Podcast, Zieldatei_kompletter_Pfad|Podcast ..
+		fullpath = os.path.join(dest_path, dfname)
+		fullpath = os.path.abspath(fullpath)		# os-spezischer Pfad
+		path_url_list.append('%s|%s' % (fullpath, url))		
+	
+	PLog("path_url_list: " + str(path_url_list))
+	PLog(missing_pat)
+	if len(path_url_list) > 0:			
+		if missing_pat:	
+			msg1 = u"Hinweis zur Download-Liste:"
+			msg2 = u"Es fehlen Staffel-Folgen-Muster im Titel und damit im Dateinamen!"
+			PLog("%s | %s" % (msg1, msg2))
+			# Notification zu stark nachlaufend:
+			#xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),3000, sound=True)
+			MyDialog(msg1, msg2, '')						
+		Podcontent.DownloadStart(path_url_list)					# Start-Dialog dort	
+	else:
+		msg1 = u"Download-Liste leer!"
+		msg2 = u"FSK-Problem?"
+		title = title_org
+		PLog("%s | %s | %s" % (msg1, msg2, title))
+		xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),3000, sound=True)
+		
+	return
+
+#--------------------
+# Rückgabe Serienmuster: S01E25, S01E257, S2026E257, S2026E25
+def check_pattern(line):
+	PLog("check_pattern: " + line)
+	pat = re.compile('S(\\d{4}|\\d{2})E(\\d{3}|\\d{2})\\b')
+	hit = re.search(pat, line)
+	PLog(hit)
+	if hit:
+		return hit.group()
+	else:
+		return ""
 
 #----------------------------------------------------------------
 # Kontextmenü 

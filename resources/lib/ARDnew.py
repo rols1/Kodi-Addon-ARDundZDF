@@ -10,8 +10,8 @@
 #	21.11.2019 Migration Python3 Modul kodi_six + manuelle Anpassungen
 #
 ################################################################################
-# 	<nr>152</nr>										# Numerierung für Einzelupdate
-#	Stand: 22.09.2026
+# 	<nr>153</nr>										# Numerierung für Einzelupdate
+#	Stand: 01.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
@@ -91,6 +91,7 @@ PLUGIN_URL 		= sys.argv[0]				# plugin://plugin.video.ardundzdf/
 HANDLE			= int(sys.argv[1])
 FANART = xbmc.translatePath('special://home/addons/' + ADDON_ID + '/fanart.jpg')
 ICON = xbmc.translatePath('special://home/addons/' + ADDON_ID + '/icon.png')
+ICON_DOWNL 		= "icon-downl.png"
 
 ARDStartCacheTime = 300						# 5 Min.	
 USERDATA		= xbmc.translatePath("special://userdata")
@@ -988,6 +989,7 @@ def ARD_KatSeriePre(path, title, img, snr=""):
 
 	path = path.split("?")[0]
 	DictID = path.split("/")[-1]									# ..L2JyLmRlL2Jyb2FkY2FzdFN..
+	path_DictID = DictID											# DictID -> Button DownloadStaffel
 	page = Dict("load", DictID, CacheTime=ARDStartCacheTime)		# 5 min	
 	#path = path + "?embedded=true&seasoned=false&single=false"		# nur akt. Staffel
 	path = path + "?embedded=true&seasoned=true&single=false"       # Bsp-path Vanished:
@@ -1155,10 +1157,18 @@ def ARD_KatSeriePre(path, title, img, snr=""):
 		li = home(li, ID='ARD Neu')										# Home-Button
 		
 		ID = "ARD_KatSeriePre"; mark=""
+		DictID = "ARD_dlist_%s" % path_DictID							# get_json_content_details -> downl_list (DictID)
 		page = seasons[int(snr)]
 		PLog(str(py2_encode(page))[:80])
 
-		get_json_content(li, page, ID, desc=True)						# S01E10-Kennz. im Titel dort
+		cnt = get_json_content(li, page, ID, desc=True, DictID=DictID)	# S01E10-Kennz. -> get_json_content_details
+		if cnt > 0:
+			title=u'[B]Download! Gesamte Staffel speichern?[/B]'
+			summ = u'[B]Download[/B] von insgesamt [B]%d[/B] Folge(n)' % cnt
+			fparams="&fparams={'title': '%s', 'DictID': '%s'}" % (title_org, DictID)
+			addDir(li=li, label=title, action="dirList", dirID="resources.lib.tools.DownloadStaffel", 
+				fanart=R(ICON_DOWNL), thumb=R(ICON_DOWNL), fparams=fparams, summary=summ)
+			
 			
 	xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
 
@@ -2010,8 +2020,9 @@ def ARD_Teletext_Wrap(new_lines, myline, max_length, txtRight):
 #	mit indiv. Senderkennung plus Abspaltung "?devicetype=" plus Anhängen 
 #	von "&mcV6=true".
 # 21.03.2026 erweitert um Einzelauswertung (get_json_content_details)
+# 28.11.2026 erweitert um Füllung der downl_list (DictID) für Staffeldownload.
 #
-def get_json_content(li, page, ID, mark='', mehrzS='', homeID="", desc=False): 
+def get_json_content(li, page, ID, mark='', mehrzS='', homeID="", desc=False, DictID=""): 
 	PLog('get_json_content: ' + ID); PLog(mark)
 	ID_org=ID; PLog(type(page)); 
 	PLog(str(py2_encode(page))[:80])
@@ -2048,9 +2059,10 @@ def get_json_content(li, page, ID, mark='', mehrzS='', homeID="", desc=False):
 	cnt=0	
 	fcnt=0														# gefiltert-Zähler
 	skip_href=[]												# Doppler-Filter
+	downl_list=[]												# Staffeldownload
 	for s in obs:
 		PLog("Mark10")
-		mehrfach,typ,title,pagetitle,summ,img,href = get_json_content_details(s, ID)
+		mehrfach,typ,title,pagetitle,summ,img,href = get_json_content_details(s, ID)	# Serienkennzeichnung
 		cnt=cnt+1
 		if "//www." in href:									# externe Web-Retro-Verweise, Bsp. ardsounds
 			# if "www.zdf.de/livestreams/" in href:				# Verlinkung futura-api nur teilw. erfoglreich:
@@ -2126,6 +2138,11 @@ def get_json_content(li, page, ID, mark='', mehrzS='', homeID="", desc=False):
 			PLog("Satz_cont3: typ: %s, ID: %s" % (typ, ID))
 			
 			href=py2_encode(href); title=py2_encode(title);
+			if DictID:
+				# bisher tag und descr. nicht genutzt
+				tag=""; descr=""
+				downl_list.append("%s#%s#%s#%s" % (title, tag, descr, href))
+			
 			fparams="&fparams={'path': '%s', 'title': '%s', 'ID': '%s','homeID': '%s'}" %\
 				(quote(href), quote(title), ID, homeID)
 			addDir(li=li, label=title, action="dirList", dirID="resources.lib.ARDnew.ARDStartSingle", fanart=img, thumb=img, 
@@ -2149,7 +2166,10 @@ def get_json_content(li, page, ID, mark='', mehrzS='', homeID="", desc=False):
 		
 	if fcnt > 0:											# Info gefiltert-Zähler
 		icon = R("icon-filter.png")
-		xbmcgui.Dialog().notification("Ausschluss-Filter:","ausgefilterte Videos: %d" % fcnt,icon,3000)							
+		xbmcgui.Dialog().notification("Ausschluss-Filter:","ausgefilterte Videos: %d" % fcnt,icon,3000)	
+	
+	if DictID and cnt > 0:									# cnt = len(downl_list)
+		Dict('store', DictID, downl_list)					# Download-Button -> ARD_KatSeriePre				
 		
 	return cnt
 
@@ -2314,8 +2334,9 @@ def get_json_content_details(obj, ID=""):
 #	ARDStartVideoWebUTget entfernt,
 # 15.02.2026 Param summary entfernt (Resume-Probleme bei Änderungen im Inhaltstext),
 #	hier kombiniert aus get_summary_pre (descr) und api-Inhalt (tag-Elemente)
+# 29.11.2026 Param gui ergänzt für DownloadStaffel(Dialogsteuerung, Rückgabe Listen).
 #
-def ARDStartSingle(path, title, ID='', mehrzS='', homeID=''): 
+def ARDStartSingle(path, title, ID='', mehrzS='', homeID='', gui=True): 
 	PLog('ARDStartSingle: %s' % ID);
 	PLog(path); PLog(title); 
 	title_org=title;
@@ -2344,8 +2365,10 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID=''):
 	if page == '':	
 		msg1 = "Fehler in ARDStartSingle: %s"	% title
 		msg2=msg
-		MyDialog(msg1, msg2, '')	
-		xbmcplugin.endOfDirectory(HANDLE)
+		PLog("%s | %s" % (msg1, msg2))
+		if gui:
+			MyDialog(msg1, msg2, '')	
+			xbmcplugin.endOfDirectory(HANDLE)
 	PLog(len(page))
 	page= page.replace('\\u002F', '/')						# 23.11.2019: Ersetzung für Python3 geändert
 	page= page.replace('+++\\n', '+++ ')					# Zeilentrenner ARD Neu
@@ -2360,14 +2383,17 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID=''):
 			msg1 = u"[B]%s[/B] enthält keine Videoquellen"	% cleanmark(title)
 			msg2 = u"Mögliche Ursache: Altersbeschränkung"
 			msg3 = u"Eine Suche in MediathekViewWeb könnte helfen."
-			MyDialog(msg1, msg2, msg3)	
-			return											# hebt IsPlayable auf (Player-Error: skipping ..)			
+			PLog("%s | %s" % (msg1, msg2))
+			if gui:
+				MyDialog(msg1, msg2, msg3)	
+				return										# hebt IsPlayable auf (Player-Error: skipping ..)			
 			
 	if elements == 0:										# möglich: kein Video (dto. Web)
 		msg1 = u'keine Beiträge zu %s gefunden'  % title
 		PLog(msg1)
-		MyDialog(msg1, '', '')
-		xbmcplugin.endOfDirectory(HANDLE)	
+		if gui:
+			MyDialog(msg1, '', '')
+			xbmcplugin.endOfDirectory(HANDLE)	
 	PLog("anz_plugin: %d" % page.count("_plugin"))			# todo: Relevanz _plugin=2 prüfen
 	
 	page = json.loads(page)
@@ -2412,7 +2438,7 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID=''):
 		PLog("get_features")								# DGS, AD, ..
 		features = page["widgets"][0]["binaryFeatures"]
 		PLog(features)
-		if features:
+		if features and gui:
 			msg1 = u"weitere Formate" 
 			msg2 = " | ".join(features)
 			xbmcgui.Dialog().notification(msg1,msg2,icon,3000,sound=True)			
@@ -2437,9 +2463,13 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID=''):
 		msg1 = u'Video noch nicht oder nicht mehr verfügbar:'
 		msg2 = u'keine Videoquellen gefunden.'
 		PLog("%s %s" % (msg1, msg2))
-		MyDialog(msg1, msg2, '')
-		return	
-	
+		if gui:
+			MyDialog(msg1, msg2, '')
+			return
+		else:
+			HLS_List=[]; MP4_List=[]; HBBTV_List=[]
+			return HLS_List, MP4_List, HBBTV_List			# -> DownloadStaffel
+
 	li = xbmcgui.ListItem()
 	if ID == "ARDRetroStart":
 		li = home(li, ID=NAME)								# Home-Button -> Hauptmenü
@@ -2480,8 +2510,9 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID=''):
 	if len(HLS_List) == 0 and len(HBBTV_List) == 0 and len(MP4_List) == 0:
 		msg1 = "keine Streamingquelle gefunden: %s"	% title
 		PLog(msg1)
-		MyDialog(msg1, '', '')	
-		return	
+		if gui:
+			MyDialog(msg1, '', '')	
+			return	
 	#----------------------------------------------- 							# Livestream-Abzweig, Bsp. tagesschau24:
 	if "LIVESTREAM" in page["coreAssetType"]:
 		href = HLS_List[0].split("**")[-1]										# Das Erste#https://...master.m3u8
@@ -2496,19 +2527,22 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID=''):
 	Plot = "Titel: %s\n\n%s" % (title_org, summary)				# -> build_Streamlists_buttons
 	PLog('Plot:' + Plot)
 	thumb = img; ID = 'ARDNEU';
-		
-	HOME_ID = "ARD Neu"
-	if homeID:
-		HOME_ID = homeID
-	played_direct = ardundzdf.build_Streamlists_buttons(li,title_org,thumb,geoblock,Plot,sub_path,\
-		HLS_List,MP4_List,HBBTV_List,ID,HOME_ID)
+	
+	if gui:
+		HOME_ID = "ARD Neu"
+		if homeID:
+			HOME_ID = homeID
+		played_direct = ardundzdf.build_Streamlists_buttons(li,title_org,thumb,geoblock,Plot,sub_path,\
+			HLS_List,MP4_List,HBBTV_List,ID,HOME_ID)
 
-	# -----------------------------------------		# mehr (Videos) zur Sendung,
-	if mehrzS or played_direct:						# skip bei direktem Aufruf
-		return										# 13.11.2021 notw. für Rückspr. z. Merkliste
-		xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
+		# -----------------------------------------		# mehr (Videos) zur Sendung,
+		if mehrzS or played_direct:						# skip bei direktem Aufruf
+			return										# 13.11.2021 notw. für Rückspr. z. Merkliste
+			xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
 
-	PLog('Serien_Mehr_Test_entfallen')				# Wegfall in 5.3.4 zugunsten Kontextmenü mit pref_show_season
+		PLog('Serien_Mehr_Test_entfallen')				# Wegfall in 5.3.4 zugunsten Kontextmenü mit pref_show_season
+	else:
+		return HLS_List, MP4_List, HBBTV_List			# -> DownloadStaffel
 
 	xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
 
