@@ -7,8 +7,8 @@
 #		Filterliste, Suchwortliste
  
 ################################################################################
-# 	<nr>29</nr>								# Numerierung für Einzelupdate
-#	Stand: 01.12.2026
+# 	<nr>30</nr>								# Numerierung für Einzelupdate
+#	Stand: 02.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
@@ -38,11 +38,10 @@ elif PYTHON3:
 import time, datetime
 
 # Addonmodule:
+# zusätzl. Importe in DownloadStaffel wg.Import-Error
 from resources.lib.util import *
 import resources.lib.EPG as EPG
-import resources.lib.Podcontent as Podcontent
-from ardundzdf import ZDF_getApiStreams
-from resources.lib.ARDnew import ARDStartSingle
+
 
 # Globals
 ICON_FILTER		= 'icon-filter.png'
@@ -604,10 +603,15 @@ def refresh_epg():
 # Mitnutzung Podcontent.DownloadStart für Übergabe der Url-Liste
 #	(Format wie Podcontent.DownloadMultiple).
 # Vorerst tag und descr. in downl_list (DictID) nicht genutzt.
+# 
 #
 def DownloadStaffel (title, DictID):
 	PLog('DownloadStaffel: %s | %s' % (DictID, title))
 	title_org=title
+	from ardundzdf import ZDF_getApiStreams					# Import hier vermeidet Error "partially initialized module"
+	from resources.lib.ARDnew import ARDStartSingle
+	import resources.lib.Podcontent as Podcontent
+	
 	downl_list = Dict("load", DictID)
 	myqual = SETTINGS.getSetting('pref_direct_quality')		# aktuelle Videoqualität
 	PLog(downl_list); PLog(myqual)
