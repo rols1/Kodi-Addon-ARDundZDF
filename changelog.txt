@@ -10,6 +10,41 @@ CHANGE HISTORY
 			max_col 97	
 --------------
 
+06.12.2026 5.5.7
+			ZDF_Kat: nicht mehr verwendeten DictID-Bezeichner ZDF_KATWEB gegen akt.
+			DictID in Zusatzbutton 2 und 3 ausgetauscht.
+			ZDF_Kat_Plus: ZDF-Web-Fehler korrigiert ("/animationen" -> "/animation"). 
+			ZDF_Graphql_WebDetails: path_org ergänzt für Titel-Ermittlung nach leerer
+			Rückgabe von getRedirect.
+			ZDF_KatSeriePre: description-Müll-Inhalte unterdrückt ("$90", "null")
+			ARDSportWDRArchiv: Menü-Bereinigung bei den Event-Buttons.
+			DownloadMultiple (Podcontent): import shlex entfernt (obsolet nach Wegfall
+			curl/wget-Download).
+			Arte_Search: main_arte() nach leerer query (verhindert Addon-Absturz bei 
+			Umschaltung Sofortstart).
+			
+			Erweiterung Staffeldownload:
+			DownloadStaffel (tools): neue Funktion, Importproblem umgangen durch Importe
+			innerhalb der Funktion, Mitnutzung Podcontent.DownloadStart.
+			ZDF_KatSerie: Füllung downl_list und Button Staffeldownload ergänzt.
+			ZDF_getKat_content_details: Behandlung doppelt kodierter UTF-8-Zeichen
+			in img_alt via transl_doubleUTF8.
+			ZDF_getApiStreams: build_Streamlists_buttons nur noch mit gui=True (skip
+			Sofortstart bei Url-Suche in DownloadSerie).
+			thread_getfile: Anpassung notification für Staffeldownload. 
+			ARD_KatSeriePre (ARDnew): DictID ("ARD_dlist_%s" % path_DictID) und Button 
+			Staffeldownload ergänzt.
+			get_json_content (ARDnew): DictID "ARD_dlist_%s" % path_DictID und Füllung
+			downl_list ergänzt.
+			ARDStartSingle (ARDnew): Param gui ergänzt für DownloadStaffel, Dialog-
+			steuerung, Rückgabe Listen).
+
+			Bereinigung:
+			ardundzdf: globale Variablen entfernt: ARD_Suche, ARD_VERPASST,
+			ICON_ARD_HOERFASSUNGEN - wird fortgesetzt.
+			Parseplaylist: Liste Einzelauflösungs-Streams geprüft und ergänzt (KiKA,
+			Das Erste, ARD OME).
+		
 01.11.2026	5.5.6
 			ARDStartVideoMP4get (ARDnew): fehlendes "https:" bei WDR-Streams ergänzt.
 			Context (tools): getRedirect-Abfrage bei ARD-Serien-Ermittlung mit Header

@@ -96,7 +96,7 @@ ARD_AUDIO_BASE = 'https://api.ardaudiothek.de/'
 #
 # Rücksprung-Problem: unter Kodi keine wie unter Plex beoachtet.
 # Bei Sammeldownload wird mit path_url_list zu thread_getfile verzweigt.
-# 27.02.2020 Code für curl/wget-Download entfernt
+# 27.02.2020 Code für curl/wget-Download entfernt (shlex obsolet)
 # 23.02.2022 Sammeldownload deaktiviert: bei den api-Calls für die 
 #	PodFavoriten enthalten die json-Seiten keine Download-Url 
 # 25.03.2022 Sammeldownload reaktiviert: Buttons + Dict-Ablage 
@@ -106,7 +106,6 @@ ARD_AUDIO_BASE = 'https://api.ardaudiothek.de/'
 #----------------------------------------------------------------  	
 def DownloadMultiple(key):									# Sammeldownloads
 	PLog('DownloadMultiple:'); 
-	import shlex											# Parameter-Expansion
 	
 	downl_list =  Dict("load", key)
 	# PLog('downl_list: %s' % downl_list)
@@ -191,7 +190,8 @@ def DownloadMultiple(key):									# Sammeldownloads
 	return							# hier trotz endOfDirectory erforderlich
 
 #---------------------------------------------------------------- 
-# Aufruf: DownloadMultiple (Sammeldownloads), tools.Context (Einzel-MP3)
+# Aufruf: DownloadMultiple (Sammeldownloads). Nutzung aus Kontext-Menü in
+#	tools.Context für einz. MP3-Download nicht möglich (dort Import-Error).
 #
 def DownloadStart(path_url_list):
 	PLog('DownloadStart:'); 

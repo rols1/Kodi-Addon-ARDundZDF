@@ -51,8 +51,8 @@ import resources.lib.epgRecord as epgRecord
 
 # VERSION -> addon.xml aktualisieren
 # 	<nr>383</nr>										# Numerierung für Einzelupdate
-VERSION = '5.5.6'
-VDATE = '01.12.2026' 
+VERSION = '5.5.7'
+VDATE = '06.12.2026' 
 
 
 # (c) 2019 by Roland Scholz, rols1@gmx.de
@@ -74,7 +74,6 @@ VDATE = '01.12.2026'
 
 ####################################################################################################
 NAME			= 'ARD und ZDF'
-PREFIX 			= '/video/ardundzdf'
 												
 PLAYLIST 		= 'livesenderTV.xml'				# TV-Sender-Logos											
 FANART					= 'fanart.png'				# ARD + ZDF - breit
@@ -95,7 +94,6 @@ ICON_ARD_AZ 			= 'ard-sendungen-az.png'
 ICON_ARD_VERP 			= 'ard-sendung-verpasst.png'
 ICON_ARD_RUBRIKEN 		= 'ard-rubriken.png'
 ICON_ARD_BARRIEREARM 	= 'ard-barrierearm.png'
-ICON_ARD_HOERFASSUNGEN	= 'ard-hoerfassungen.png'
 ICON_ARD_BILDERSERIEN 	= 'ard-bilderserien.png'
 
 ICON_ZDF_AZ 			= 'zdf-sendungen-az.png'
@@ -154,12 +152,6 @@ GIT_TIVICAL		= "https://github.com/rols1/PluginPictures/blob/master/ARDundZDF/KI
 
 
 ARD_BASE_URL	= 'https://www.ardmediathek.de'								# vorher beta.ardmediathek.de
-ARD_VERPASST 	= '/tv/sendungVerpasst?tag='								# ergänzt mit 0, 1, 2 usw.
-# ARD_AZ 			= 'https://www.ardmediathek.de/ard/shows'				# ARDneu, komplett (#, A-Z)
-ARD_AZ 			= '/tv/sendungen-a-z?buchstabe='							# ARD-Classic ergänzt mit 0-9, A, B, usw.
-ARD_Suche 		= '/tv/suche?searchText=%s&words=and&source=tv&sort=date'	# Vorgabe UND-Verknüpfung
-ARD_Live 		= '/tv/live'
-
 
 # ARD Audiothek bzw. Sounds
 ARD_AUDIO_BASE 		= 'https://www.ardsounds.de'
@@ -1100,8 +1092,6 @@ def Main_ZDF(name=''):
 	PLog('Main_ZDF:'); PLog(name)
 	li = xbmcgui.ListItem()
 	li = home(li, ID=NAME)				# Home-Button
-	
-	futura_base = "https://zdf-prod-futura.zdf.de/mediathekV2/"
 	
 	if SETTINGS.getSetting('pref_use_mvw') == 'true':
 		title = 'Suche auf MediathekViewWeb.de'
@@ -5269,8 +5259,11 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 
 	icon = R('icon-downl-dir.png')
 	try:
-		if path_url_list:									# Sammeldownloads (Podcast,
-			if len(path_url_list) > 0:						# DownloadStaffel)
+		if path_url_list:									# Sammeldownloads (Podcast, DownloadStaffel)
+			min_anz = 0
+			if path_url_list[-1].endswith(".mp3"):			# einz. Podcasts durchwinken
+				min_anz = 1
+			if len(path_url_list) > min_anz:
 				msg1 = 'Starte Download im Hintergrund'		
 				msg2 = 'Anzahl der Dateien: %s' % len(path_url_list)
 				msg3 = 'Ablage: ' + SETTINGS.getSetting('pref_download_path')
@@ -8548,6 +8541,8 @@ def ZDF_Kat_Plus(title, DictID):
 	
 	for item in kats:
 		title, canon, img, kat_url = ZDF_getKatMenu_details(item)
+		if "www.zdf.de/animationen" in kat_url:				# ZDF-Web-Fehler
+			kat_url = kat_url.replace("/animationen", "/animation")
 		PLog('Satz11_2:');
 		kat_url=py2_encode(kat_url); title=py2_encode(title);
 		
@@ -8603,6 +8598,7 @@ def ZDF_Graphql_WebDetails(path, mode=""):
 	PLog('ZDF_Graphql_WebDetails: %s, mode: %s' % (path, mode))
 	genre_id=""; coll_id=""; apitoken=""; appId=""; 
 	zdfappId=""; canon=""; newpath=""
+	path_org=path
 	
 	newpath, msg = getRedirect(path)								# Rückg. auch mit Dict
 	path = newpath
@@ -8688,11 +8684,14 @@ def ZDF_Graphql_WebDetails(path, mode=""):
 
 	if not coll_id:								# Info Fehlschlag
 		icon = R(ICON_DIR_FOLDER)
-		title = path.split("/")[-1]
+		title = path.split("/")[-1]				# leer aus getRedirect möglich
+		if not title:
+			title = path_org.split("/")[-1]	
 		if "#t" in title:						# tabid in path
 			title = title.split("#t")[0]
 		if "?" in title:						# a-z-element
-			title = title.split("?")[0]						
+			title = title.split("?")[0]	
+				
 		msg1 = u'%s:' % title
 		msg2 = "Collection-ID nicht gefunden"
 		PLog("%s %s" % (msg1, msg2))
@@ -8964,6 +8963,8 @@ def ZDF_KatSeriePre(title, path, img):
 			mediatype='video'
 			
 		descr = stringextract('description":"', '"', page)
+		if "$90" in descr or "null" in descr:
+			descr=""
 		pos = page.find(ptmdTemplate)						# dahinter 	duration, geo, 	visibleTo,..				
 		visibleTo = stringextract('visibleTo":"', '"', page[pos:])
 		end = time_translate(visibleTo, day_warn=True)
@@ -10136,7 +10137,7 @@ def ZDF_get_content(obj, maxWidth="", mark="", validchars=True):
 				neu=True
 
 	dur=''
-	if("length" in obj) or typ == "video" or typ == "livevideo": # ein. Video / Livestream
+	if("length" in obj) or typ == "video" or typ == "livevideo": # einz. Video / Livestream
 		multi = False
 		sec=""; fsk="none"; geo="none"; 
 		if "length" in obj:
@@ -11170,7 +11171,6 @@ def ZDF_getApiStreams(path, title, gui=True):
 	PLog("%s, path: %s" % (title, path))
 	
 	path_org=path; futura_path=""; msg1_def="ZDF_getApiStreams:"
-	futura_base = "https://zdf-prod-futura.zdf.de/mediathekV2/document/"
 	if "prod-futura" in path:
 		scms_id = path.split("/")[-1]									# -> scms_id für HBBTV-Quellen
 	
@@ -11196,7 +11196,7 @@ def ZDF_getApiStreams(path, title, gui=True):
 	thumb=img_web
 	PLog("ptmdTemplate_Web: " + ptmdTemplate)
 
-	futura_path = futura_base + canon
+	futura_path = Futura_Base + canon
 	page=""; obj=""; descr=""; tag=""
 	if not ptmdTemplate:												# Fallback: ptmdTemplate und Streams  									
 		PLog("try_futura_ptmdTemplate")									# Bsp.: zdfchen-compilation)
@@ -11278,8 +11278,7 @@ def ZDF_getApiStreams(path, title, gui=True):
 		PLog("%s | %s" % (msg1_def, msg2))
 		if gui:
 			xbmcgui.Dialog().notification(msg1_def,msg2,R(ICON_INFO),3000, sound=True)													
-			return											
-	
+			return
 	
 	# folgende Metadaten sind nicht mehr im Graphql-Output enthalten:
 	#availInfo = stringextract('"availabilityInfo":"',  '"', page) # FSK-Info? -> s.u. Dialog
@@ -12312,9 +12311,12 @@ def Parseplaylist(li, url_m3u8, thumb, geoblock, descr, sub_path='', stitle='', 
 	PLog('playlist: ' + playlist[:100])
 	PLog('live: ' + str(live))
 	skip_list = ["/srfsgeo/",									# keine Mehrkanalstreams: Einzelauflösungen mögl.,
-				"/dwstream",									#	letzter Test: 04.06.2026
-				"/arteliveext.akamaized", 						# arte: jeweils 2. Alternative OK
-				"/tagesschau.akamaized"
+				"/dwstream",									#	letzter Test: 04.12.2026
+				"/arteliveext.akamaized",
+				"/tagesschau.akamaized",
+				"/daserste-live",
+				"/kika-live",
+				"/mcdn-one.ard.de"
 				]
 	PLog('#EXT-X-MEDIA' in playlist)
 	# live=True: skip 1 Button, Altern.: Merkmal "_sendung_" in url_m3u8
@@ -12326,7 +12328,7 @@ def Parseplaylist(li, url_m3u8, thumb, geoblock, descr, sub_path='', stitle='', 
 				break
 	
 		PLog('skip: ' + str(skip))
-		# skip=True	# Debug
+		#skip=True	# Debug
 		if skip == False and live:								# Mehrkanalstreams: nur 1 Button
 			stitle = "HLS-Stream"
 			PLog("jump_PlayButtonM3u8")
