@@ -3,8 +3,8 @@
 #				TagesschauXL.py - Teil von Kodi-Addon-ARDundZDF
 #				  Modul für für die Inhalte von tagesschau.de
 ################################################################################
-# 	<nr>23</nr>								# Numerierung für Einzelupdate
-#	Stand: 04.06.2026
+# 	<nr>24</nr>								# Numerierung für Einzelupdate
+#	Stand: 08.12.2026
 #
 #	Anpassung Python3: Modul future
 #	Anpassung Python3: Modul kodi_six + manuelle Anpassungen
@@ -175,7 +175,7 @@ def Main_XL():
 				u"tagesschau24|%s|%s" % (ICON_24, "Y3JpZDovL2Rhc2Vyc3RlLmRlL3RhZ2Vzc2NoYXUyNA"),
 				u"tagesschau in 100 SEKUNDEN|%s|%s" % (ICON_100sec, "Y3JpZDovL2Rhc2Vyc3RlLmRlL3RzMTAwcw"),
 				u"tagesthemen|%s|%s" % (ICON_TTHEMEN, "Y3JpZDovL2Rhc2Vyc3RlLmRlL3RhZ2VzdGhlbWVu"),
-				u"Regionale Nachrichten|%s|%s" % (R(ICON_REGIONAL), "3mJgQ9gapwqrKZrrF9hTWo:-3801511732729640100"),
+				u"Regionale Nachrichten|%s|%s" % (R(ICON_REGIONAL), "2z9BXilsm0U2WoA0smKicG:-6790890443060832679"),
 				u"Bericht aus Berlin|%s|%s" % (ICON_BAB, "Y3JpZDovL2Rhc2Vyc3RlLmRlL2JlcmljaHQgYXVzIGJlcmxpbg"),
 				]
 	for t in T_List:
@@ -234,6 +234,16 @@ def XL_Tagesschau(title, pid):
 	path = "%s%s?embedded=true" % (base, unquote(pid))	# unquote: %3A -> :
 	
 	page, msg = get_page(path)		
+	if page == '' and "Regionale Nachrichten" in title:	# 07.12.2026 ID veraltet: Widget per Titel suchen
+		page_home, msg_home = get_page("https://api.ardmediathek.de/page-gateway/pages/tagesschau24/home?embedded=true")
+		try:
+			for w in json.loads(page_home).get("widgets", []):
+				if "Regionale Nachrichten" in (w.get("title") or ""):
+					PLog("XL_Tagesschau: Widget-ID per Titel: %s" % w.get("id"))
+					page, msg = get_page("%s%s?embedded=true" % (base, w.get("id")))
+					break
+		except Exception as exception:
+			PLog("XL_Tagesschau: Widget-Suche gescheitert: %s" % str(exception))
 	if page == '':	
 		msg1 = u"Fehler in XL_Tagesschau: %s" % title
 		msg2 = msg
@@ -241,7 +251,7 @@ def XL_Tagesschau(title, pid):
 		return
 	PLog(len(page))
 	page = page.replace('\\"', '*')				# quotierte Marks entf., Bsp. \"query\"
-	
+
 	li = xbmcgui.ListItem()
 	li = home(li, ID='TagesschauXL')			# Home-Button
 	ID = 'A-Z'
