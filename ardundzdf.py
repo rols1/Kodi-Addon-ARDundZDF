@@ -50,9 +50,9 @@ import resources.lib.epgRecord as epgRecord
 # +++++ ARDundZDF - Addon Kodi-Version, migriert von der Plexmediaserver-Version +++++
 
 # VERSION -> addon.xml aktualisieren
-# 	<nr>383</nr>										# Numerierung für Einzelupdate
+# 	<nr>384</nr>										# Numerierung für Einzelupdate
 VERSION = '5.5.7'
-VDATE = '06.12.2026' 
+VDATE = '11.12.2026' 
 
 
 # (c) 2019 by Roland Scholz, rols1@gmx.de
@@ -217,7 +217,7 @@ STRM_CHECK 		= os.path.join(ADDON_DATA, "strm_check_alive") 	# strm-Synchronisie
 FLAG_OnlyUrl	= os.path.join(ADDON_DATA, "onlyurl")			# Flag PlayVideo_Direct	-> strm-Modul
 PLog(SLIDESTORE); PLog(WATCHFILE); 
 check 			= check_DataStores()							# Check /Initialisierung / Migration 
-PLog('check: ' + str(check))
+PLog('check_DataStores: ' + str(check))
 
 
 now = time.time()											# Abgleich Flags
@@ -1165,9 +1165,13 @@ def Main_ZDF(name=''):
 	# title = "ZDFinternational"										# Menü entfernt in V5.2.6 (zu wenig Videos)
 	# -------------------
 
+	title = "[COLOR grey]Teletext ZDF[/COLOR]"							# Dez. 2026 Ausfall, Dauer n.b.
+	#func = "ZDF_Teletext"
+	func = "dummy"
+	tag = u"Bis auf Weiteres ist der Teletext des ZDF im Web nicht verfügbar."
 	fparams="&fparams={}"												# ab V 4.8.1
-	addDir(li=li, label="Teletext ZDF", action="dirList", dirID="ZDF_Teletext", fanart=R("teletext_zdf.png"), 
-		thumb=R("teletext_zdf.png"), fparams=fparams)
+	addDir(li=li, label=title, action="dirList", dirID=func, fanart=R("teletext_zdf.png"), 
+		thumb=R("teletext_zdf.png"), tagline=tag, fparams=fparams)
 	
 
 	xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
