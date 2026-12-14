@@ -7,8 +7,8 @@
 #		Filterliste, Suchwortliste
  
 ################################################################################
-# 	<nr>30</nr>								# Numerierung für Einzelupdate
-#	Stand: 02.12.2026
+# 	<nr>31</nr>								# Numerierung für Einzelupdate
+#	Stand: 14.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
@@ -704,7 +704,7 @@ def DownloadStaffel (title, DictID):
 		if not check_pattern(title):							# holt Staffel-Folgen-Muster
 			missing_pat = True
 
-		dfname = make_filenames(py2_encode(title.strip()))				
+		dfname = make_filenames(py2_encode(title.strip()))	+ '.mp4'			
 		
 		# Format path_url_list wie Podcontent.DownloadMultiple
 		# path_url_list: Zieldatei_kompletter_Pfad|Podcast, Zieldatei_kompletter_Pfad|Podcast ..
@@ -723,6 +723,8 @@ def DownloadStaffel (title, DictID):
 			#xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),3000, sound=True)
 			MyDialog(msg1, msg2, '')						
 		Podcontent.DownloadStart(path_url_list)					# Start-Dialog dort	
+		return		
+
 	else:
 		msg1 = u"Download-Liste leer!"
 		msg2 = u"FSK-Problem?"
