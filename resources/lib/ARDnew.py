@@ -10,8 +10,8 @@
 #	21.11.2019 Migration Python3 Modul kodi_six + manuelle Anpassungen
 #
 ################################################################################
-# 	<nr>153</nr>										# Numerierung für Einzelupdate
-#	Stand: 01.12.2026
+# 	<nr>154</nr>										# Numerierung für Einzelupdate
+#	Stand: 14.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
@@ -2468,17 +2468,18 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID='', gui=True):
 			return
 		else:
 			HLS_List=[]; MP4_List=[]; HBBTV_List=[]
-			return HLS_List, MP4_List, HBBTV_List			# -> DownloadStaffel
+			return HLS_List, MP4_List, HBBTV_List				# -> DownloadStaffel
 
 	li = xbmcgui.ListItem()
-	if ID == "ARDRetroStart":
-		li = home(li, ID=NAME)								# Home-Button -> Hauptmenü
-	else:
-		if ID != 'Livestream':								# ohne home - Nutzung durch Classic
-			if homeID:
-				li = home(li, ID=homeID)
-			else:
-				li = home(li, ID='ARD Neu')						# Home-Button
+	if gui:														# DownloadStaffel?
+		if ID == "ARDRetroStart":
+			li = home(li, ID=NAME)								# Home-Button -> Hauptmenü
+		else:
+			if ID != 'Livestream':								# ohne home - Nutzung durch Classic
+				if homeID:
+					li = home(li, ID=homeID)
+				else:
+					li = home(li, ID='ARD Neu')					# Home-Button
 			
 	# Livestream-Abzweig, Bsp. tagesschau24:					# entf. mit Umstellung auf api-Web	
 	#	json-Struktur wie Videos	
