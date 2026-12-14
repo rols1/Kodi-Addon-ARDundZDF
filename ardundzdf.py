@@ -50,9 +50,9 @@ import resources.lib.epgRecord as epgRecord
 # +++++ ARDundZDF - Addon Kodi-Version, migriert von der Plexmediaserver-Version +++++
 
 # VERSION -> addon.xml aktualisieren
-# 	<nr>384</nr>										# Numerierung für Einzelupdate
+# 	<nr>385</nr>										# Numerierung für Einzelupdate
 VERSION = '5.5.7'
-VDATE = '11.12.2026' 
+VDATE = '14.12.2026' 
 
 
 # (c) 2019 by Roland Scholz, rols1@gmx.de
@@ -8967,8 +8967,8 @@ def ZDF_KatSeriePre(title, path, img):
 			mediatype='video'
 			
 		descr = stringextract('description":"', '"', page)
-		if "$90" in descr or "null" in descr:
-			descr=""
+		if "$87" in descr or "$90" in descr or "null" in descr:	
+			descr=""										# Müllabfuhr
 		pos = page.find(ptmdTemplate)						# dahinter 	duration, geo, 	visibleTo,..				
 		visibleTo = stringextract('visibleTo":"', '"', page[pos:])
 		end = time_translate(visibleTo, day_warn=True)
@@ -11173,6 +11173,7 @@ def ZDF_getLivestreams(title):
 def ZDF_getApiStreams(path, title, gui=True):
 	PLog("ZDF_getApiStreams:")
 	PLog("%s, path: %s" % (title, path))
+	title_org = title
 	
 	path_org=path; futura_path=""; msg1_def="ZDF_getApiStreams:"
 	if "prod-futura" in path:
@@ -11224,9 +11225,10 @@ def ZDF_getApiStreams(path, title, gui=True):
 	PLog(str(obj)[:100])
 	if len(obj) > 0:
 		entry = obj["document"]
-		typ,title,tag,descr,img,url,stream,scms_id = ZDF_get_content(entry)
+		typ,title,tag,descr,img,url,stream,scms_id = ZDF_get_content(entry)	# title hier ohne Serienkennung
 		tag = tag.replace("Folgeseiten |", "")	
 		thumb=img
+	title = title_org
 
 	if not ptmdTemplate:
 		msg2="Videodaten fehlen!"
@@ -11392,7 +11394,6 @@ def ZDF_getApiStreams(path, title, gui=True):
 		PLog("HLS_List_end: %s" % HLS_List[-1])
 	
 	ID="ZDF"; HOME_ID = ID
-	title_org = title
 	
 	PLog("HLS_List: " + str(len(HLS_List)))
 	PLog("MP4_List: " + str(len(MP4_List)))
