@@ -11,8 +11,8 @@
 #	02.11.2019 Migration Python3 Modul future
 #	17.11.2019 Migration Python3 Modul kodi_six + manuelle Anpassungen
 # 	
-# 	<nr>175</nr>										# Numerierung für Einzelupdate
-#	Stand: 23.09.2026
+# 	<nr>176</nr>										# Numerierung für Einzelupdate
+#	Stand: 19.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import
@@ -3801,8 +3801,13 @@ def PlayVideo(url, title, thumb, Plot, sub_path=None, playlist='', seekTime=0, M
 	PLog("kodi_version: " + KODI_VERSION)							# Debug
 	# kodi_version = re.search('(\d+)', KODI_VERSION).group(0) 		# Major-Version reicht hier - entfällt
 	
-	play_time=0; video_dur=0										# hier dummies (rel. -> PlayMonitor) 		
-	newpath, msg = getRedirect(url, stream=True)					# Url-Check
+	play_time=0; video_dur=0										# hier dummies (rel. -> PlayMonitor)
+	newpath=""
+	if url.startswith("http"):		
+		newpath, msg = getRedirect(url, stream=True)				# Url-Check 
+	else:
+		if os.path.exists(url):										# dto. lokales Video
+			newpath = url
 	if not newpath:
 		msg1 = "Video nicht gefunden."
 		msg2 = "Video-Url existiert nicht (mehr)."
@@ -4801,6 +4806,7 @@ def get_streams_from_link(medialink):
 	if path == "":													# kompl. Fehlschlag
 		msg2="leider nichts gefunden"
 		xbmcgui.Dialog().notification(msg1,msg2,img,3000)
+
 	PLog("get_streams_from_link_exit")
 	xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)	
 	
