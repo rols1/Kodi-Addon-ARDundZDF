@@ -77,7 +77,7 @@ THUMBNAIL_CHECK = os.path.join(ADDON_DATA, "thumbnail_check")
 # Menüs für SearchWordWork 
 def SearchWordTools():
 	PLog('SearchWordTools:'); 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 		
 	searchwordfile = os.path.join(ADDON_DATA, "search_ardundzdf") 
@@ -121,7 +121,7 @@ def SearchWordTools():
 #----------------------------------------------------------------
 def SearchWordWork(action):
 	PLog('SearchWordWork:') 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 
 	icon = R("icon_searchwords.png")
@@ -233,7 +233,7 @@ def SearchWordWork(action):
 # Menüs für FilterToolsWork 
 def FilterTools():
 	PLog('FilterTools:'); 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 		
 	filterfile = os.path.join(ADDON_DATA, "filter.txt") 		# init: check_DataStores
@@ -458,7 +458,7 @@ def ClearUpThumbnails(nogui=""):
 	akt_size = humanbytes(akt_size_raw)	
 
 	if nogui == "":												# Start aus Menü
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		li = home(li, ID=NAME)				# Home-Button
 		dialog = xbmcgui.Dialog()
 

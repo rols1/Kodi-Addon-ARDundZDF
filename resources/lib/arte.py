@@ -95,7 +95,7 @@ def Main_arte(title='', summ='', descr='',href=''):
 	PLog('Main_arte:')
 	arte_lang = Dict('load', "arte_lang")
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, NAME)							# Startblank s. home
 	li = home(li, ID=NAME, ltitle=ltitle)					# Home-Button
@@ -193,7 +193,7 @@ def set_lang(title, new_set=""):
 	if arte_lang == False or arte_lang == "":
 		arte_lang = LANG[1]
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")						# Startblank s. home
 	li = home(li, ID='arte', ltitle=ltitle)					# Home-Button
@@ -321,7 +321,7 @@ def EPG_Today(ID="", OnlyNow=""):
 		return
 
 	#-------------------------------------------------
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")					# Startblank s. home
 	if not OnlyNow:										
@@ -431,7 +431,7 @@ def EPG_Today(ID="", OnlyNow=""):
 def Arte_Live(href, title, Plot, img):	
 	PLog('Arte_Live:')
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")					# Startblank s. home
 	li = home(li, ID='arte', ltitle=ltitle)				# Home-Button
@@ -494,7 +494,7 @@ def Arte_Search(query='', next_url=''):
 		return
 	PLog(len(page))
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")					# Startblank s. home
 	li = home(li, ID='arte', ltitle=ltitle)				# Home-Button
@@ -518,7 +518,7 @@ def Arte_Search(query='', next_url=''):
 	next_url,page_akt,page_anz,anz,next_page = get_next_url(str(page))
 	if next_url:
 		next_url = next_url.replace("api-internal.arte.tv/api", "www.arte.tv/api/rproxy")
-		li = xbmcgui.ListItem()							# Kontext-Doppel verhindern
+		li = xbmcgui.ListItem(offscreen=True)							# Kontext-Doppel verhindern
 		img = R(ICON_MEHR)
 		title = L(u"Weitere Beiträge")
 		l = L(u"weiter zu Seite")
@@ -943,7 +943,7 @@ def Beitrag_Liste(url, title):
 		MyDialog(msg1, msg2, msg3)
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")							# Startblank s. home
 	li = home(li, ID='arte', ltitle=ltitle)						# Home-Button
@@ -1087,7 +1087,7 @@ def SingleVideo(img, title, pid, tag, summ, dur, geo, trailer=''):
 	Dict("store", '%s_HLS_List' % ID, HLS_List) 
 	Dict("store", '%s_MP4_List' % ID, MP4_List) 
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")								# Startblank s. home
 	li = home(li, ID='arte', ltitle=ltitle)							# Home-Button
@@ -1253,7 +1253,7 @@ def get_streams_hbbtvv2(formitaeten, title, summ):
 def Kategorien():
 	PLog("Kategorien:")
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")				# Startblank s. home
 	li = home(li, ID='arte', ltitle=ltitle)			# Home-Button
@@ -1350,7 +1350,7 @@ def ArteStart(path="", title=""):
 	if page == "":
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	l = L(u'Zurück zum Hauptmenü')
 	ltitle = u" %s %s" % (l, "arte")					# Startblank s. home
 	li = home(li, ID='arte', ltitle=ltitle)				# Home-Button
@@ -1468,7 +1468,7 @@ def ArteCluster(pid='', title='', katurl=''):
 
 	PLog(str(values)[:100])	
 	img_def = R(ICON_DIR_FOLDER)
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 						
 	PLog('ArteCluster_1:')
 	PLog(str(values)[:100])

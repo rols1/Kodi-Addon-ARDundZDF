@@ -144,7 +144,7 @@ def Main_NEW(name=''):
 	sender_summ = 'Sender: [B]%s[/B] (unabhängig von der Senderwahl)' % "ARD-Alle"
 	summ=""
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	def_tag = 'Sender: [B]%s[/B]' % sendername
 	
@@ -373,7 +373,7 @@ def ARDStart(title, sender, widgetID='', path='', homeID=''):
 		MyDialog(msg1, msg2, '')
 		return		
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if not homeID:
 		li = home(li, ID='ARD Neu')							# Home-Button
 	else:
@@ -559,7 +559,7 @@ def ARDRubriken(li, path="", page="", homeID=""):
 	page = page.replace('\\"', '*')						# quotierte Marks entf.
 
 	if li == "":
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		if homeID:
 			li = home(li, ID=homeID)
 		else:	
@@ -668,7 +668,7 @@ def ARDStartRegion(path, title, widgetID='', ID='', homeID=""):
 		MyDialog(msg1, msg2, '')	
 		return
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:											# phoenix
 		li = home(li, homeID)
 	else:
@@ -743,7 +743,7 @@ def ARDStartRegion(path, title, widgetID='', ID='', homeID=""):
 	if 	'"pagination":'	in page:						# Scroll-Beiträge
 		PLog('pagination_Rubrik:')
 		title = "Mehr zu >%s<" % title_org				# Mehr-Button	 
-		li = xbmcgui.ListItem()							# Kontext-Doppel verhindern
+		li = xbmcgui.ListItem(offscreen=True)							# Kontext-Doppel verhindern
 		pages, pN, pageSize, totalElements, next_path = get_pagination(page)	# Basis 0		
 		
 		if next_path and int(totalElements) > int(cnt)+1:						
@@ -794,7 +794,7 @@ def ARDStartRubrik(path, title, widgetID='', ID='', img='', homeID=""):
 	sendername, sender, kanal, img, az_sender = CurSender.split(':')
 	PLog(sender)	
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:											# phoenix
 		li = home(li, ID=homeID)
 	else:
@@ -846,7 +846,7 @@ def ARDStartRubrik(path, title, widgetID='', ID='', img='', homeID=""):
 	if 	'"pagination":'	in page:						# Scroll-Beiträge
 		PLog('pagination_Rubrik:')
 		title = "Mehr zu >%s<" % title_org				# Mehr-Button	 
-		li = xbmcgui.ListItem()							# Kontext-Doppel verhindern
+		li = xbmcgui.ListItem(offscreen=True)							# Kontext-Doppel verhindern
 		pages, pN, pageSize, totalElements, next_path = get_pagination(page)	# Basis 0
 		PLog("cnt: " + str(cnt))
 		if next_path and int(totalElements) > int(cnt)+1:	
@@ -938,7 +938,7 @@ def ARDPagination(title, path, pageNumber, pageSize, ID, mark, homeID=""):
 	
 	title_org 	= title 
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		li = home(li, ID=homeID)
 	else:
@@ -957,7 +957,7 @@ def ARDPagination(title, path, pageNumber, pageSize, ID, mark, homeID=""):
 	
 	if 	'"pagination":'	in page:							# z.B. Scroll-Beiträge zu Rubriken
 		title = "Mehr zu >%s<" % title_org					# Mehr-Button	 # ohne Pfad
-		li = xbmcgui.ListItem()								# Kontext-Doppel verhindern
+		li = xbmcgui.ListItem(offscreen=True)								# Kontext-Doppel verhindern
 
 		pages, pN, pageSize, totalElements, next_path  = get_pagination(page)	
 		# Mehr-Button, falls noch nicht alle Sätze ausgegeben
@@ -1049,7 +1049,7 @@ def ARD_KatSeriePre(path, title, img, snr=""):
 		MyDialog(msg1, msg2, '')	
 		return
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	# -----------------------------------------------------------------	# Step 1: Staffelliste
 	if not teasers:											
 		PLog("Step1_seasons:")											# Home-Button ARDStartRubrik		
@@ -1200,7 +1200,7 @@ def ARD_FlatListEpisodes(path, title):
 			return
 
 	page = page.replace('\\"', '*')							# quotierte Marks entf.
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)									# Home-Button -> HauptmenüARDStartSingle:
 
 	mediatype=''
@@ -1707,7 +1707,7 @@ def ARD_Teletext(path=""):
 		page, msg = get_page(path=path)	
 	PLog(len(page))
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')			# Home-Button
 
 	#------------------------------------------------			# Body
@@ -2034,7 +2034,7 @@ def get_json_content(li, page, ID, mark='', mehrzS='', homeID="", desc=False, Di
 	sendername, sender, kanal, img, az_sender = CurSender.split(':')
 	PLog(sender)												#-> href
 	mediatype=''; pagetitle=''
-	li2 = xbmcgui.ListItem()									# mediatype='video': eigene Kontextmenüs in addDir							
+	li2 = xbmcgui.ListItem(offscreen=True)									# mediatype='video': eigene Kontextmenüs in addDir							
 	
 	if "dict" not in str(type(page)):
 		page_obs = json.loads(page)
@@ -2470,7 +2470,7 @@ def ARDStartSingle(path, title, ID='', mehrzS='', homeID='', gui=True):
 			HLS_List=[]; MP4_List=[]; HBBTV_List=[]
 			return HLS_List, MP4_List, HBBTV_List				# -> DownloadStaffel
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if gui:														# DownloadStaffel?
 		if ID == "ARDRetroStart":
 			li = home(li, ID=NAME)								# Home-Button -> Hauptmenü
@@ -2816,7 +2816,7 @@ def SendungenAZ(title, CurSender="", homeID=''):
 		
 	title2 = title + ' | aktuell: %s' % sendername
 	# no_cache = True für Dict-Aktualisierung erforderlich - Dict.Save() reicht nicht			 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		li = home(li, ID=homeID)
 		icon = R("phoenix_az.png")
@@ -2909,7 +2909,7 @@ def SendungenAZ_ARDnew(title, button, href, CurSender="", homeID=''):
 	title = title	
 	title_org = title
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		li = home(li, ID=homeID)
 	else:
@@ -2954,7 +2954,7 @@ def SendungenAZ_ARDnew(title, button, href, CurSender="", homeID=''):
 	
 	if next_path:
 		label = "Mehr zu >%s<" % title_org				# Mehr-Button	 
-		li = xbmcgui.ListItem()							# Kontext-Doppel verhindern
+		li = xbmcgui.ListItem(offscreen=True)							# Kontext-Doppel verhindern
 		tag = u"weiterblättern"
 		PLog(next_path)
 		
@@ -3008,7 +3008,7 @@ def SearchARDundZDFnew(title, query='', pagenr='', homeID=""):
 	tag_positiv =u'gefundene Beiträge zeigen'							# mit Treffer
 	store_recents = False												# Sucheingabe nicht speichern
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID == "":
 		li = home(li, ID=NAME)											# Home-Button
 	else:
@@ -3230,7 +3230,7 @@ def ARDSearchnew(title, sender, offset=0, query='', homeID=""):
 	query_org = query	
 	query=py2_decode(query)							# decode, falls erf. (1. Aufruf)
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		home(li, ID=homeID)
 	else:
@@ -3263,7 +3263,7 @@ def ARDSearchnew(title, sender, offset=0, query='', homeID=""):
 	cnt = get_json_content(li, page, ID, mark=unquote(query))
 															# Mehr-Button:
 	title = "Mehr zu >%s<" % unquote(query)		
-	li = xbmcgui.ListItem()									# Kontext-Doppel verhindern
+	li = xbmcgui.ListItem(offscreen=True)									# Kontext-Doppel verhindern
 	offset = int(offset) +1
 	vodTotal	= stringextract('"totalElements":', '}', page)
 	vodPageSize = stringextract('"pageSize":', ',', page)
@@ -3301,7 +3301,7 @@ def ARDVerpasst(title, CurSender="", homeID=""):
 		CurSender = ARD_CurSender()						# init s. Modulkopf
 	sendername, sender, kanal, img, az_sender = CurSender.split(':')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		 home(li, ID=homeID)
 	else:
@@ -3378,7 +3378,7 @@ def ARDVerpasstContent(title, startDate, CurSender="", homeID=""):
 	sendername, sender, kanal, img, az_sender = CurSender.split(':')
 	PLog(sendername); PLog(sender); 
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID  == "":			# Home-Button
 		homeID='ARD Neu'
 	home(li, ID=homeID)
@@ -3437,7 +3437,7 @@ def ARDVerpasst_get_json(li, channels, homeID, sender):
 	
 	logo = R("icon-bild-fehlt_wide.png")						# ersetzt fehlendes img im EPG
 	mediatype=""
-	li2 = xbmcgui.ListItem()									# mediatype='video': eigene Kontextmenüs in addDir							
+	li2 = xbmcgui.ListItem(offscreen=True)									# mediatype='video': eigene Kontextmenüs in addDir							
 	tbase = "https://api.ardmediathek.de/page-gateway/pages/ard/item/%s?embedded=false&mcV6=true" 
 	
 	fcnt=0														# gefiltert-Zähler	
@@ -3638,7 +3638,7 @@ def Senderwahl(title, caller=''):
 	CurSender = ARD_CurSender()							# init s. Modulkopf
 	PLog(CurSender.split(':')[0])						# akt. sendername
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD Neu')							# Home-Button
 	
 	for entry in ARDSender:								# ARDSender s. Modulkopf

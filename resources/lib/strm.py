@@ -956,7 +956,7 @@ def do_sync_ARD(list_title, strmpath, list_path, strm_type):
 def show_strm_element(strmpath):
 	PLog('show_strm_element: ' + strmpath)
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)						# Home-Button
 
 	dir_cnt = sum([len(dirs) for root, dirs, files in os.walk(strmpath)])

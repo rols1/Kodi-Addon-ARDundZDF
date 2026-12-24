@@ -119,7 +119,7 @@ CurSender = 'tagesschau24:tagesschau24::tv-tagesschau24.png:tagesschau24'
 def Main_XL():
 	PLog('Main_XL:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)			# Home-Button
 				
 	if SETTINGS.getSetting('pref_use_mvw') == 'true':
@@ -252,7 +252,7 @@ def XL_Tagesschau(title, pid):
 	PLog(len(page))
 	page = page.replace('\\"', '*')				# quotierte Marks entf., Bsp. \"query\"
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='TagesschauXL')			# Home-Button
 	ID = 'A-Z'
 	li = get_json_content(li, page, ID, mark="", homeID='TagesschauXL')
@@ -276,7 +276,7 @@ def XL_BilderCluster(title, path):
 		MyDialog(msg1, msg2, '')	
 		return li
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='TagesschauXL')									# Home-Button
 		
 	cluster =  blockextract('class="trenner trenner--default', page)
@@ -351,7 +351,7 @@ def XL_BilderClusterSingle(title, path):
 		
 	else:																# Bilder auf Folgeseiten
 		PLog("content_html:")	
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		li = home(li, ID='TagesschauXL')									# Home-Button
 			
 		items = blockextract('class="teaser-xs__link"', mycluster)
@@ -393,7 +393,7 @@ def XL_BilderShow(title, img_list, Dict_id=""):
 	PLog("XL_BilderShow:")
 	title_org=title
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='TagesschauXL')						# Home-Button
 
 	DelEmptyDirs(SLIDESTORE)								# leere Verz. löschen							
@@ -524,7 +524,7 @@ def XL_Search(query='', pagenr=''):
 		PLog("%s: %s" % (msg1, msg2))
 		return
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='TagesschauXL')						# Home-Button
 	
 	if cnt_video:
@@ -569,7 +569,7 @@ def XL_SearchContent(typ, query, pagenr=''):
 	PLog(len(items))
 	PLog(str(items)[:80])
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='TagesschauXL')							# Home-Button
 	
 	for item in items:
@@ -628,7 +628,7 @@ def get_img(item):
 def XL_Live(ID=''):	
 	PLog('XL_Live: %s' % ID)
 	title = 'TagesschauXL Live'
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='TagesschauXL')									# Home-Button
 		
 	path = "https://www.tagesschau.de/multimedia/livestreams/index.html"
@@ -698,7 +698,7 @@ def get_VideoAudio(title, path):
 		MyDialog(msg1, msg2, '')	
 		return li
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='TagesschauXL')						# Home-Button
 
 	mediatype=''									# Kennz. Video für Sofortstart

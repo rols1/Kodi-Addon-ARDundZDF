@@ -111,7 +111,7 @@ def Main_3Sat(name=''):
 	PLog('Main_3Sat:'); 
 	PLog(name)
 				
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	PLog("li:" + str(li))						
 			
@@ -225,7 +225,7 @@ def Search(offset="1", query=''):
 		MyDialog(msg1, '', '')
 		return	
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')								# Home-Button
 
 	try:
@@ -267,7 +267,7 @@ def Search(offset="1", query=''):
 	#---------------------------------						# More-Button, deaktiviert - s.o.	
 	# Mehr-Url fehlt in hbbtv-Ergebnis
 	PLog("More_Button: " + offset)
-	li = xbmcgui.ListItem()									# Kontext-Doppel verhindern
+	li = xbmcgui.ListItem(offscreen=True)									# Kontext-Doppel verhindern
 	
 	offset = int(offset) + 1
 	PLog("offset: " + str(offset))
@@ -293,7 +293,7 @@ def SendungenAZlist(name, path):
 	PLog('SendungenAZlist: ' + name)
 	DreiSat_AZ 		= "https://www.3sat.de/sendungen-a-z"		# geht hier nach epg verloren	
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')									# Home-Button
 
 	page, msg = get_page(path)
@@ -356,7 +356,7 @@ def SendungenAZ(name, path):
 	content = blockextract('<picture class="">', page)
 	PLog(len(content))
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')							# Home-Button		
 	
 	for rec in content:
@@ -426,7 +426,7 @@ def Verpasst(title):
 		MyDialog("Verpasst: Problem mit Datenformat", str(exception), "")
 		return
 				
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')									# Home-Button
 	for day in wlist:
 		wday = day["longname"].split(",")[0]					# Montag, 8.9.2025
@@ -467,8 +467,8 @@ def SendungenDatum(title, dayID):
 		return
 	
 	
-	li = xbmcgui.ListItem()
-	li2 = xbmcgui.ListItem()								# Dummies
+	li = xbmcgui.ListItem(offscreen=True)
+	li2 = xbmcgui.ListItem(offscreen=True)								# Dummies
 	li = home(li, ID='3Sat')								# Home-Button
 		
 	msg1 = title
@@ -594,7 +594,7 @@ def Start(name, path, rubrik=''):
 		MyDialog("Fehler in Start:", "Problem mit Datenformat", str(exception))
 		return
 				
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')									# Home-Button
 	
 	mediatype=''; fanart=R('3sat.png'); cnt=0
@@ -640,7 +640,7 @@ def PageMenu_3sat(name, path, sid='', page="", li=""):
 		MyDialog("Fehler in Start:", "Problem m Datenformat", '')
 		return
 	
-	li2 = xbmcgui.ListItem()								# eigenes Listitem für Kontextmenüs
+	li2 = xbmcgui.ListItem(offscreen=True)								# eigenes Listitem für Kontextmenüs
 	if li == "":											# Home-Button extern?
 		li2 = home(li2, ID='3Sat')							# Home-Button
 			
@@ -773,7 +773,7 @@ def CoverSingle(title, path, allcover=""):
 		MyDialog("Fehler in CoverSingle:", "Problem m Datenformat", '')
 		return		
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')									# Home-Button		
 
 	mediatype='' 		
@@ -960,7 +960,7 @@ def SingleBeitrag(title, path, img_src, summ, dauer, homeID="3Sat"):
 	tag_org = dauer
 	thumb	= img_src; title_org = title
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=homeID)										# Home-Button
 			
 	page, msg = get_page(path=path)									# 1. Basisdaten von Webpage holen
@@ -1087,7 +1087,7 @@ def Live(name, epg=''):
 	PLog('Live: ' + name)
 	title2 = name
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')										# Home-Button
 	
 	zdf_streamlinks = get_ZDFstreamlinks(skip_log=True)
@@ -1166,7 +1166,7 @@ def Bilder3sat(path=''):
 		MyDialog(msg1, msg2, '')
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')						# Home-Button
 
 	content = blockextract('class="is-clickarea panel">', page)
@@ -1243,7 +1243,7 @@ def Bilder3satSingle(title, path):
 		MyDialog(msg1, msg2, '')
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='3Sat')						# Home-Button
 
 	content = blockextract('class="img-container">', page)
