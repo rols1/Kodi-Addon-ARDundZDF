@@ -18,7 +18,7 @@ from __future__ import print_function		# PYTHON2-Statement -> Funktion
 __lazy_modules__ = [
 	"kodi_six", "kodi_six.utils", "urllib.parse", "datetime", "time",
 	"resources.lib.util", "resources.lib.EPG" ]
-	
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode

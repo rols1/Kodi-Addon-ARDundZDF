@@ -17,6 +17,11 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request",
+	"re", "datetime", "math", "json", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
@@ -45,7 +50,14 @@ import math							# für math.ceil (aufrunden)
 
 # Addonmodule + Funktionsziele (util_imports.py)
 import ardundzdf					# -> SenderLiveResolution, Parseplaylist, BilderDasErste, BilderDasErsteSingle
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, MyDialog, PLog, PlayVideo, PlayVideo_Direct, R, RLoad, RSave,
+	ReadFavourites, STRM_URL, addDir, blockextract, check_AddonXml, cleanhtml,
+	cleanmark, exist_in_list, getRedirect, get_ARDstreamlinks,
+	get_keyboard_input, get_page, get_summary_pre, home, make_filenames,
+	make_mark, repl_json_chars, seconds_translate, stringextract, textviewer,
+	time_calc_diff, time_translate, transl_json, transl_umlaute, transl_wtag,
+	unescape, up_low )
 
 
 # Globals

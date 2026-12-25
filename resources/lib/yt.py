@@ -30,6 +30,10 @@
 
 from __future__ import absolute_import
 
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request",
+	"ardundzdf", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
@@ -50,7 +54,10 @@ elif PYTHON3:
 
 
 import ardundzdf					# -> test_downloads, Main, start_script, build_Streamlists_buttons
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, MyDialog, PLog, R, addDir, blockextract, datetime,
+	get_keyboard_input, home, json, make_mark, re, repl_json_chars,
+	seconds_translate, stringextract, transl_json )
 
 ICON_MEHR 		= "icon-mehr.png"
 ICON_DIR_WATCH	= "Dir-watch.png"

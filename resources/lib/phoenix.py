@@ -16,6 +16,11 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "re", "json", "ardundzdf",
+	"resources.lib.ARDnew", "resources.lib.util", "resources.lib.yt" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
@@ -38,8 +43,11 @@ import json
 import re				# u.a. Reguläre Ausdrücke
 
 import ardundzdf					# -> get_query,get_zdf_search 
-from resources.lib.ARDnew import *	# ab Juni 2023 (s.o.)
-from resources.lib.util import *
+from resources.lib.ARDnew import (	# ab Juni 2023 (s.o.)
+	ARDSearchnew, ARDStart, ARDVerpasst, SendungenAZ )
+from resources.lib.util import (
+	PLog, PlayVideo, R, addDir, check_AddonXml, get_ARDstreamlinks, get_page,
+	home, time_translate, transl_json, unescape, up_low )
 import resources.lib.yt	as yt		# Rahmen für pytube, mögl. Dev.-Problem s. dort
 
 # Globals

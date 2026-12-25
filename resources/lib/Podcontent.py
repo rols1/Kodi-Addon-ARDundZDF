@@ -12,6 +12,11 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "re", "datetime", "resources.lib.util",
+	"ardundzdf" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
@@ -34,7 +39,8 @@ import re
 import datetime
 
 # Addonmodule + Funktionsziele 
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, MyDialog, PLog, check_AddonXml, home, make_filenames, unescape )
 # Import-Error Kodi 21 möglich bei Import aus anderem Modul nach Call aus tools.Context:
 import ardundzdf					
 PLog("load_Podcontent")

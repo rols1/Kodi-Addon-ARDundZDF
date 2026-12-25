@@ -21,6 +21,11 @@
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "hashlib", "copy", "threading",
+	"resources.lib.util" ]
+
 from kodi_six import xbmcgui, xbmcaddon
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 
@@ -39,7 +44,8 @@ if PYTHON3:
 
 
 # Addonmodule 
-from resources.lib.util import *
+from resources.lib.util import (
+	PLog, check_AddonXml, re, xbmc, xbmcvfs )
 PLog('lade_Modul_slides:')
 
 ADDON_ID     = 'plugin.video.ardundzdf'

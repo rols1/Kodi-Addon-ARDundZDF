@@ -13,6 +13,10 @@
 
 from __future__ import absolute_import
 
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "base64", "urllib.parse",
+	"resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
@@ -32,7 +36,10 @@ elif PYTHON3:
 	except:
 		pass
 
-from resources.lib.util import *
+from resources.lib.util import (
+	MyDialog, PLog, R, RLoad, RSave, ReadFavourites, blockextract,
+	check_AddonXml, cleanmark, exist_in_list, getRedirect,
+	get_keyboard_input, stringextract )
 
 
 ADDON_ID      	= 'plugin.video.ardundzdf'
