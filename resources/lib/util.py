@@ -18,12 +18,18 @@
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request",
+	"datetime", "time", "threading", "glob", "shutil", "io", "gzip", "base64",
+	"json", "pickle", "re", "string", "textwrap", "shlex" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
 
 # Standard:
-import os, sys, subprocess
+import os, sys
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:					
@@ -41,12 +47,7 @@ elif PYTHON3:
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
 		pass
-try:
-	import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
-	requests_modul="true"
-except Exception as exception:				# möglich: "future feature annotations is not defined",
-	requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
-				
+
 import time, datetime
 from time import sleep  	# PlayVideo
 
@@ -1372,7 +1373,9 @@ def getRedirect(path, header="", stream=False):
 	page=""; msg="HTTP-Status: "; rstatus=200
 	parsed = urlparse(path)
 
-	if not requests_modul:
+	try:
+		import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
+	except:
 		PLog("requests_modul_missing | no_getRedirect")
 		msg=""
 		return path, msg											# Fallback: ohne Redirect
@@ -3399,6 +3402,7 @@ def LiveRecord(url, title, duration, laenge, epgJob='', JobID=''):
 
 	try:
 		PIDffmpeg = ''
+		import subprocess
 		sp = subprocess.Popen(args, shell=False)
 		PLog('sp: ' + str(sp))					# "None args" OK, da Call hier ohne wait
 

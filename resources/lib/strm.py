@@ -8,6 +8,11 @@
 #
 
 from __future__ import absolute_import
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "shutil", "datetime", "time",
+	"json", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
@@ -29,7 +34,11 @@ elif PYTHON3:
 	except:
 		pass
 
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, DirectoryNavigator, MyDialog, PLog, PlayVideo_Direct, R, RLoad,
+	RSave, addDir, blockextract, check_AddonXml, cleanmark, exist_in_list,
+	get_keyboard_input, get_page, get_sqlite_Cursor, home, make_filenames,
+	sleep, stringextract, urlretrieve )
 
 NAME			= 'ARD und ZDF'
 HANDLE			= int(sys.argv[1])

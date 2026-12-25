@@ -19,6 +19,11 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.request", "shutil",
+	"zipfile", "re", "io", "time", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode
@@ -35,18 +40,12 @@ elif PYTHON3:
 	except:
 		pass
 
-try:
-	import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
-	requests_modul="true"
-except Exception as exception:				# möglich: "future feature annotations is not defined",
-	requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
-
 # Standard:
 import shutil						# Dir's löschen
 import zipfile, re
 import io 							# Python2+3 -> update() io.BytesIO für Zipfile
 
-from resources.lib.util import *
+from resources.lib.util import MyDialog, PLog, RLoad, RSave, stringextract
  
 ADDON_ID      	= 'plugin.video.ardundzdf'
 SETTINGS 		= xbmcaddon.Addon(id=ADDON_ID)
@@ -73,6 +72,12 @@ def get_latest_version():
 		release_feed_url = ('https://github.com/{0}/releases.atom'.format(GITHUB_REPOSITORY))
 		PLog(release_feed_url)
 			
+		try:
+			import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
+			requests_modul="true"
+		except Exception as exception:				# möglich: "future feature annotations is not defined",
+			requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
+
 		if not requests_modul:
 			PLog("requests_modul_missing")
 			r = urlopen(release_feed_url)
@@ -133,6 +138,12 @@ def update(url, ver):
 		msg2 = 'Update erfolgreich - weiter zum aktuellen Addon'  	# Kodi: kein Neustart notw.
 		try:
 			dest_path 	= xbmc.translatePath("special://home/addons/")
+			try:
+				import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
+				requests_modul="true"
+			except Exception as exception:				# möglich: "future feature annotations is not defined",
+				requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
+
 			if not requests_modul:
 				r 			= urlopen(url)
 				PLog('Mark1_1')

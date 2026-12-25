@@ -14,6 +14,11 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "signal", "datetime", "threading", "random",
+	"resources.lib.util", "resources.lib.EPG" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
@@ -36,7 +41,10 @@ import datetime
 from threading import Thread	
 import random						# Zufallswerte für JobID
 
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, HANDLE, LiveRecord, MakeDetailText, MyDialog, NAME, PLog, R, RSave,
+	ReadJobs, addDir, check_AddonXml, check_file, cleanmark, get_Setting, home,
+	humanbytes, make_filenames, re, seconds_translate, stringextract )
 import resources.lib.EPG as EPG
 
 ADDON_ID      	= 'plugin.video.ardundzdf'

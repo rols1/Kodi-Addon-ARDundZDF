@@ -10,6 +10,10 @@
 
 from __future__ import absolute_import
 
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "datetime", "time", "glob", "urllib.parse",
+	"resources.lib.util", "resources.lib.strm" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
@@ -30,7 +34,10 @@ elif PYTHON3:
 	except:
 		pass
 
-from resources.lib.util import *
+from resources.lib.util import (
+	MyDialog, PLog, PlayVideo, R, RLoad, RSave, check_AddonXml,
+	get_items_from_list, get_keyboard_input, make_filenames, re,
+	seconds_translate )
 from resources.lib.strm import get_streamurl					# s. PlayMonitor
 
 

@@ -4,6 +4,13 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request", "base64",
+	"shutil", "re", "datetime", "time", "json", "string", "importlib",
+	"threading", "resources.lib.updater", "resources.lib.util",
+	"resources.lib.EPG", "resources.lib.tools", "resources.lib.epgRecord" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
@@ -41,7 +48,19 @@ from threading import Thread
 
 # ständige Addonmodule - Rest dyn. in router
 import resources.lib.updater as updater	
-from resources.lib.util import *
+from resources.lib.util import (
+	check_AddonXml, PLog, MyDialog, home, check_DataStores, Dict, ClearUp,
+	get_dir_size, DelEmptyDirs, up_low, addDir, get_page, getRedirect,
+	GetJsonByPath, R, RLoad, RSave, GetAttribute, repl_dop, repl_json_chars,
+	valid_title_chars, my_jsondump, mystrip, stringextract, blockextract,
+	exist_in_list, make_mark, cleanmark, cleanhtml, decode_url, unescape,
+	transl_doubleUTF8, make_filenames, wrap, transl_json, humanbytes,
+	seconds_translate, time_translate, time_to_minutes, time_calc_diff,
+	get_keyboard_input, transl_wtag, ReadFavourites, ReadTextFile,
+	get_summary_pre, get_ZDFstreamlinks, get_ARDstreamlinks,
+	get_IPTVstreamlinks, get_playlist_img, MakeDetailText, GetDetailText,
+	MakeJpegNfo, textviewer, check_Setting, PlayVideo_Direct, PlayVideo,
+	sub_path_conv, PlayAudio, get_streams_from_link)
 import resources.lib.EPG as EPG
 import resources.lib.tools as tools
 import resources.lib.epgRecord as epgRecord

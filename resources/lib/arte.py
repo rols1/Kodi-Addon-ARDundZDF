@@ -13,6 +13,11 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request",
+	"ardundzdf", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
@@ -34,7 +39,12 @@ elif PYTHON3:
 
 
 import ardundzdf					# -> get_query,get_ZDFstreamlinks, build_Streamlists_buttons
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, MyDialog, PLog, PlayVideo, PlayVideo_Direct, R, RLoad, SLIDESTORE,
+	addDir, blockextract, check_AddonXml, datetime, getOnline,
+	get_ARDstreamlinks, get_page, home, json, re, repl_json_chars,
+	seconds_translate, stringextract, time_calc, time_calc_diff,
+	time_translate, transl_json, unescape, up_low, valid_title_chars )
 
 # Globals
 ArteKatCacheTime	= 3600									# 1 Std.: 60*60

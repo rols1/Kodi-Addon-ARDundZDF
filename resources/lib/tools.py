@@ -14,6 +14,11 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "datetime", "time",
+	"resources.lib.util", "resources.lib.EPG" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
@@ -35,7 +40,12 @@ import time, datetime
 
 # Addonmodule:
 # zusätzl. Importe in DownloadStaffel wg.Import-Error
-from resources.lib.util import *
+from resources.lib.util import (
+	ADDON_DATA, Dict, FANART, HANDLE, MyDialog, NAME, PLog, R, RLoad, RSave,
+	USERDATA, addDir, blockextract, cleanhtml, getRedirect, get_dir_size,
+	get_items_from_list, get_list_indices, get_page, home, humanbytes, json,
+	make_filenames, re, seconds_translate, stringextract, textviewer,
+	transl_json, unescape, up_low )
 import resources.lib.EPG as EPG
 
 
