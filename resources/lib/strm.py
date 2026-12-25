@@ -13,8 +13,7 @@ from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 from kodi_six.utils import py2_encode, py2_decode
 
 import os, sys
-import glob, shutil
-import re
+import shutil
 import json
 import time
 import datetime
@@ -22,10 +21,9 @@ import datetime
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
-	from urllib import quote, unquote, quote_plus, unquote_plus
-	from urlparse import parse_qs
+	from urllib import quote_plus, unquote_plus
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, parse_qs
+	from urllib.parse import quote_plus, unquote_plus
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:

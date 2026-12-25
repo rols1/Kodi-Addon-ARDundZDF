@@ -18,12 +18,11 @@
 #	
  
 from kodi_six import xbmc, xbmcgui, xbmcaddon
-from kodi_six.utils import py2_encode, py2_decode
+from kodi_six.utils import py2_encode
  
 import os, sys
 import time
 import datetime
-from datetime import date
 
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3

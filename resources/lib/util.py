@@ -27,16 +27,15 @@ import os, sys, subprocess
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:					
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve 
-	from urllib2 import Request, urlopen, URLError, HTTPRedirectHandler
+	from urllib import quote, unquote, quote_plus, unquote_plus, urlretrieve 
+	from urllib2 import Request, urlopen
 
-	from urlparse import urljoin, urlparse, urlunparse , urlsplit, parse_qs
+	from urlparse import urlparse
 	LOG_MSG = xbmc.LOGNOTICE 				# s. PLog
 elif PYTHON3:				
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs  
-	from urllib.request import Request, urlopen, urlretrieve, HTTPRedirectHandler
+	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlparse  
+	from urllib.request import Request, urlopen, urlretrieve
 
-	from urllib.error import URLError
 	LOG_MSG = xbmc.LOGINFO 					# s. PLog
 	try:									
 		xbmc.translatePath = xbmcvfs.translatePath
@@ -57,7 +56,7 @@ from threading import Timer	# KeyListener
 
 import glob, shutil
 from io import BytesIO	# Python2+3 -> get_page (compressed Content), Ersatz für StringIO
-import gzip, zipfile
+import gzip
 import base64 			# url-Kodierung für Kontextmenüs
 import json				# json-Objekte
 import pickle			# persistente Variablen/Objekte
@@ -4731,7 +4730,7 @@ def get_streams_from_link(medialink):
 
 	#	-----------------------------------							# 3sat-Quellen
 	if "/www.3sat.de/" in medialink:
-		from  resources.lib.my3Sat import SingleBeitrag, my3sat_content, DreiSat_HBBTV, DreiSat_HBBTV_HTML
+		from  resources.lib.my3Sat import SingleBeitrag, DreiSat_HBBTV, DreiSat_HBBTV_HTML
 		ID="3sat"
 		PLog("get_streams_from_link_%s" % ID)		
 		try:

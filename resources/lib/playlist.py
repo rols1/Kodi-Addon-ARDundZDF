@@ -10,7 +10,7 @@
 
 from __future__ import absolute_import
 
-from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
+from kodi_six import xbmc, xbmcaddon, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
 
@@ -22,10 +22,9 @@ import glob
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
-	from urllib import quote, unquote, quote_plus, unquote_plus
-	from urlparse import parse_qs
+	from urllib import unquote_plus
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, parse_qs
+	from urllib.parse import unquote_plus
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
@@ -33,7 +32,6 @@ elif PYTHON3:
 
 from resources.lib.util import *
 from resources.lib.strm import get_streamurl					# s. PlayMonitor
-import resources.lib.EPG as EPG
 
 
 HANDLE			= int(sys.argv[1])

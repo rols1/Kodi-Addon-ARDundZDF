@@ -23,7 +23,6 @@ from __future__ import division
 from __future__ import print_function
 from kodi_six import xbmcgui, xbmcaddon
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
-from kodi_six.utils import py2_encode, py2_decode
 
 # Standard:
 import sys, os, hashlib
@@ -79,7 +78,6 @@ STOPFILE 		= os.path.join(DICTSTORE, 'stop_slides') # s.a. PlayAudio
 class Slideshow(xbmcgui.WindowXMLDialog):
 	def __init__( self, *args, **kwargs ):
 		PLog(args, kwargs)
-		pass
 
 	def onInit(self):
 		PLog('onInit')
@@ -272,7 +270,6 @@ class img_update(threading.Thread):					# Bildverz. aktualisieren
 					PLog("stop_run_pressed_Key: "+ pressed_key)	
 					self.stop=True
 					with open(STOPFILE, 'w'):	
-						pass				
 						return
 
 	def _exit(self):	# exit bei STOPFILE
