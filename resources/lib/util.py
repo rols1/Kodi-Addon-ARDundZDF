@@ -11,8 +11,8 @@
 #	02.11.2019 Migration Python3 Modul future
 #	17.11.2019 Migration Python3 Modul kodi_six + manuelle Anpassungen
 # 	
-# 	<nr>176</nr>										# Numerierung für Einzelupdate
-#	Stand: 19.12.2026
+# 	<nr>177</nr>										# Numerierung für Einzelupdate
+#	Stand: 25.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import
@@ -1559,13 +1559,14 @@ def RLoad(fname, abs_path=False): # ersetzt Resource.Load von Plex
 # Gegenstück zu RLoad - speichert Inhalt page in Datei fname im  
 #	Dateisystem. PluginAbsPath muss in fname enthalten sein,
 #	falls im Pluginverz. gespeichert werden soll 
-#  Migration Python3: immer utf-8 - Alt.: xbmcvfs.File mit
+# Migration Python3: immer utf-8 - Alt.: xbmcvfs.File mit
 #		Bytearray (s. merkliste.py)
-#  05.07.2020 erweitert für Lock-Nutzung (für Monitor in epgRecord).
+# 05.07.2020 erweitert für Lock-Nutzung (für Monitor in epgRecord).
+# 20.12.2026 umgestellt auf xbmcvfs.File, withcodec ungenutzt
 #
 def RSave(fname, page, withcodec=False): 
 	PLog('RSave: %s' % str(fname))
-	PLog(withcodec)
+
 	path = os.path.join(fname) # abs. Pfad
 	msg = ''					# Rückgabe leer falls OK
 	maxLockloops	= 10		# 1 sec bei 10 x xbmc.sleep(100)
@@ -1581,19 +1582,17 @@ def RSave(fname, page, withcodec=False):
 			break
 		xbmc.sleep(100)		
 	
-	try:
+	try:				
+		f = xbmcvfs.File(path, 'w')
 		if PYTHON2:
-			if withcodec:		# 14.11.0219 Kompat.-Maßnahme
-				import codecs	#	für DownloadExtern
-				with codecs.open(path,'w', encoding='utf-8') as f:
-					f.write(page)	
-			else:
-				with open(path,'w') as f:
-					f.write(page)		
-		else:
-			with open(path,'w', encoding="utf-8") as f:
-				f.write(page)
-		
+			ret=f.write(storetxt); f.close()
+		else:			
+			buf = bytearray()
+			buf.extend(page.encode())
+			ret=f.write(buf); f.close()
+
+		if ret:
+			msg=""				# leer: OK
 	except Exception as exception:
 		msg = str(exception)
 		PLog('RSave_Exception: ' + msg)
@@ -2993,25 +2992,32 @@ def get_ARDstreamlinks(skip_log=False, force=False):
 
 	try:
 		obs = json.loads(page)
-		content = obs["teasers"]		
+		teasers = obs["teasers"]
+		PLog("teasers: %d" % len(teasers))		
 	except Exception as exception:
-		content=[]
+		teasers=[]
 		PLog("ard_streamlinks_error1: " + str(exception))
-	PLog("Senderliste: %d" % len(content))	
+	PLog("Senderliste: %d" % len(teasers))	
 	
-	ard_streamlinks=[]
+	ard_streamlinks=[]; cnt=0
 	try:
-		for item in content:
+		for item in teasers:
+			cnt=cnt+1
 			title=''; href=''; streamurl=''; thumb=''; linkid=""
 			thumb = item["images"]["aspect16x9"]["src"]
 			thumb = thumb.replace('{width}', '720')	
 			pub = item["publicationService"]
 			title = pub["name"]
 			href = item["links"]["target"]["href"]
+			PLog("%d_get_pub: %s" % (cnt, title))
 			
 			page, msg = get_page(path=href)							# einzelner Livestream
 			single_obs = json.loads(page)
-			embed = single_obs["widgets"][0]["mediaCollection"]["embedded"]
+			widgets = single_obs.get("widgets", {})
+			if not widgets:											# z.B. Deutsche Welle: "widgets":[]
+				PLog("skip: "+ str(single_obs)[:80])
+				continue
+			embed = widgets[0]["mediaCollection"]["embedded"]	
 			streamurl = embed["streams"][0]["media"][0]["url"]
 
 			linkid = embed["pluginData"]["jumpmarks@all"]["url"]	# ShowSeekPos -> epg_url
@@ -3019,9 +3025,11 @@ def get_ARDstreamlinks(skip_log=False, force=False):
 			PLog("Satz1:")
 			PLog(title); PLog(href); PLog(streamurl); PLog(linkid);
 			# Zeile: "title_sender|streamurl|thumb|linkid"
-			ard_streamlinks.append("%s|%s|%s|%s" % (title, streamurl,thumb,linkid))	
+			ard_streamlinks.append("%s|%s|%s|%s" % (title, streamurl,thumb,linkid))
+
 	except Exception as exception:
 		PLog("ard_streamlinks_error2: " + str(exception))
+		
 	
 	PLog("ard_streamlinks: %d" % len(ard_streamlinks))
 	page = "\n".join(ard_streamlinks)									# Ablage Cache
@@ -3300,12 +3308,10 @@ def MakeJpegNfo(pathtextfile, storetxt):
 	nfo = nfo.replace("</movie>", "</%s>" % strm_type)
 	nfo = nfo % (title, thumb, Plot, httpurl)
 	nfo = py2_encode(nfo)
-	msg = RSave(fname, nfo)	
-	if msg:
-		PLog("nfo_save_error")
-		return False
-	else:
-		return True
+	ret = RSave(fname, nfo)
+	PLog("store_nfo: " + str(ret))
+	
+	return ret		
 	
 #---------------------------------------------------------------------------------------------------
 # 30.08.2018 Start Recording TV-Live
@@ -3758,7 +3764,7 @@ def PlayVideo(url, title, thumb, Plot, sub_path=None, playlist='', seekTime=0, M
 	Plot=(Plot.replace('[B]', '').replace('[/B]', ''))	# Kodi-Problem: [/B] wird am Info-Ende platziert
 	url=url.replace('\\u002F', '/')						# json-Pfad noch unbehandelt
 
-	li = xbmcgui.ListItem(path=url, offscreen=True)		
+	li = xbmcgui.ListItem(path=url)		
 	# li.setArt({'thumb': thumb, 'icon': thumb})
 	li.setArt({'poster': thumb, 'banner': thumb, 'thumb': thumb, 'icon': thumb, 'fanart': thumb})	
 	
@@ -4142,7 +4148,7 @@ def monitor_resume(player, new_list, video_dur, seekTime):
 # 12.04.2024 Berücksichtigung vtt-Format
 #	
 def sub_path_conv(sub_path):
-	PLog("sub_path_conv:")
+	PLog("sub_path_conv: " + sub_path)
 	sub_path_org=sub_path
 	
 	sub_list=[]
@@ -4229,7 +4235,7 @@ def PlayAudio(url, title, thumb, Plot, header=None, FavCall=''):
 	
 	PLog('Player_Url: ' + url)
 
-	li = xbmcgui.ListItem(path=url, offscreen=True)				# ListItem + Player reicht für BR
+	li = xbmcgui.ListItem(path=url)				# ListItem + Player reicht für BR
 	li.setArt({'thumb': thumb, 'icon': thumb})
 	ilabels = ({'Title': title})
 	ilabels.update({'Comment': '%s' % Plot})	# Plot im MusicPlayer nicht verfügbar
