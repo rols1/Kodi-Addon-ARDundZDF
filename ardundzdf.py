@@ -9,17 +9,17 @@ from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
 
-import os, sys, subprocess 
+import os 
+import sys 
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
 	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	from urllib2 import Request, urlopen 
+	from urlparse import urlparse, parse_qs
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urlparse, parse_qs
 	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
 	try:									
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:

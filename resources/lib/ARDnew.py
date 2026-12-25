@@ -22,26 +22,24 @@ from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
 
-import os, sys, subprocess
+import os
+import sys
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	from urllib import quote, unquote, urlretrieve
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs
-	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
+	from urllib.parse import quote, unquote
+	from urllib.request import urlretrieve
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
 		pass
 
 # Python
-import string, re
+import re
 import json
-import datetime, time
+import datetime
 import math							# für math.ceil (aufrunden)
 
 
