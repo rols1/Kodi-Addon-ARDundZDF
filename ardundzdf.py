@@ -414,7 +414,7 @@ def Main():
 
 	icon = R(ICON_MAIN_ARD)
 	label 		= NAME
-	li = xbmcgui.ListItem("ARD und ZDF")
+	li = xbmcgui.ListItem("ARD und ZDF", offscreen=True)
 	
 	
 	if SETTINGS.getSetting('pref_use_mvw') == 'true':
@@ -603,7 +603,7 @@ def Main():
 #
 def InfoAndFilter():
 	PLog('InfoAndFilter:'); 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)							# Home-Button
 	
 	try:
@@ -857,7 +857,7 @@ def AddonStartlist(mode='', query=''):
 	PLog(mode); PLog(query)
 	maxvideos = SETTINGS.getSetting('pref_max_videos_startlist')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)										# Home-Button
 	img = R("icon-list.png")
 	startlist=''; mylist=""
@@ -992,7 +992,7 @@ def check_Resume(url, title, thumb, Plot, sub_path, seek, dur):
 # einschl. Log-Ausgabe 
 def AddonInfos():
 	PLog('AddonInfos:'); 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	dialog = xbmcgui.Dialog()
 	t = "     "		# Tab (5)
@@ -1090,7 +1090,7 @@ def ShowText(path, title, page=''):
 #----------------------------------------------------------------
 def Main_ZDF(name=''):
 	PLog('Main_ZDF:'); PLog(name)
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	if SETTINGS.getSetting('pref_use_mvw') == 'true':
@@ -1183,7 +1183,7 @@ def Main_ZDF(name=''):
 #
 def Main_ZDFfunk(title):
 	PLog('Main_ZDFfunk:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	title = 'funk-Startseite' 	
@@ -1238,7 +1238,7 @@ def ZDF_Teletext(path=""):
 		return
 	PLog(len(page))		
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')			# Home-Button
 
 	body =  stringextract('<body',  'footer_container', page)
@@ -1525,7 +1525,7 @@ def ZDF_Teletext_setPage(func, basepath):
 #
 def AudioStart(title):
 	PLog('AudioStart:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)						# Home-Button
 					
 	title="Suche in ARD Sounds"					# Button Suche voranstellen
@@ -1577,7 +1577,7 @@ def AudioStart(title):
 #
 def AudioStartHome(title, ID, page='', path=''):	# Auswertung Homepage	
 	PLog('AudioStartHome: ' + ID)
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	
 	ID = py2_decode(ID)
 	# Stage Web, Cluster Sportschau + Retro
@@ -1627,7 +1627,7 @@ def Audio_get_homescreen(title, page='', cluster_id='', path="", cluster_path=""
 		return
 	PLog(len(page))
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 
 	#----------------------------------------							# Step 1
 	if cluster_id == '':
@@ -1726,7 +1726,7 @@ def Audio_get_rubriken_web(title, path="", rubrik_title="", homeID=""):
 		PLog("get_rubriken_web_error: " + str(exception))
 	PLog("widgets: %d, rband: %d" % (len(widgets), len(rband)))	
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		li = home(li,ID=homeID)
 	else:
@@ -1780,7 +1780,7 @@ def Audio_get_cluster(title, rubrik_id, section_id, page='', url=""):
 	PLog(rubrik_id); PLog(section_id); PLog(url)
 	title_org = title
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD Sounds')			# Home-Button
 
 	if page == '':								# page übergeben?
@@ -1957,7 +1957,7 @@ def Audio_get_sendung(url, title, page=''):
 	PLog('Audio_get_sendung: %s | %s' % (title, url))
 	url_org=url; title_org=title
 				
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	ID = 'ARD Sounds'
 	li = home(li, ID)				# Home-Button
 		
@@ -2232,7 +2232,7 @@ def AudioStartLive(title, sender='', streamUrl='', myhome='', img='', Plot='', p
 	PLog('AudioStartLive: ' + sender)
 	CacheTime = 3600													# 1 Std.
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if myhome:
 		li = home(li, ID=myhome)
 	else:	
@@ -2470,7 +2470,7 @@ def AudioSenderPrograms(org=''):
 	PLog(org); 
 	CacheTime = 3600													# 1 Std.
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD Sounds')									# Home-Button
 	fanart = R(ICON_MAIN_AUDIO)
 
@@ -2595,7 +2595,7 @@ def ARDAudioEventStreams(li=''):
 	endof=False
 	if li == '':														# Aufruf ARDSportWDR (ARDnew)
 		endof = True
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		
 	channel = u'ARD Audio Event Streams'								# aus livesenderTV.xml								
 	title = u"[B]Audio:[/B] ARD Radio Event Streams"					# div. Events, z.Z. Fußball EM2020   
@@ -2608,7 +2608,7 @@ def ARDAudioEventStreams(li=''):
 		thumb=img, tagline=tag, summary=summ, fparams=fparams)
 		
 	label = "[B]Audio:[/B] Sport in ARD Sounds"							# Querverweis Audiothek Rubrik Sport
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	tag = u"LIVE: 1. und 2. Bundesliga, einschl. Bundesliga-Konferenz, Aktuell informiert und weitere Themen"
 	summ = u"Quelle: Rubrik Sportschau in ARD Sounds"
 	thumb = R("ard-sport.png")
@@ -2841,7 +2841,7 @@ def AudioSearch(title, query='', offset=""):
 		xbmcgui.Dialog().notification(msg1,msg2,icon,3000)
 		return
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li,ID='ARD Sounds')								# Home-Button
 	ID = "AudioSearch"
 	Dict("store", ID, page)		
@@ -2916,7 +2916,7 @@ def AudioSearch_cluster(title, cluster, query, offset=""):
 	PLog("nodes: %d | %s | total: %d" % (len(nodes), str(nodes)[:80], total))
 	PLog("query: " + query)
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li,ID='ARD Sounds')									# Home-Button
 	cnt=0			
 	for node in nodes:
@@ -3032,7 +3032,7 @@ def AudioWebMP3(url, title, thumb, Plot, ID=''):
 		MyDialog(msg1, msg2, msg3)
 		return
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD Sounds')					# Home-Button
 			
 	tag=""; img=thumb
@@ -3080,7 +3080,7 @@ def AudioPlayMP3(url, title, thumb, Plot, ID=''):
 		PlayAudio(url, title, thumb, Plot)  # PlayAudio	direkt
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if ID == '':
 		ID='ARD Sounds'
 	li = home(li, ID=ID)						# Home-Button
@@ -3151,7 +3151,7 @@ def ARDSportBilder(title, path, img):
 	title_org = title
 	icon = R("ard-sportschau.png")
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 
 	page = ARDSportLoadPage(title, path, "ARDSportBilder") 	# path: cacheID
@@ -3343,7 +3343,7 @@ def ARDSportVideo(path, title, img, summ, Merk='false', page=''):
 				xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
 
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	#li = home(li, ID='ARD')						# Home-Button (in WDRstream gesetzt)
 
 	if video_src.endswith('.js'):									# //deviceids-medp-id1.wdr.de/../2581397.js
@@ -3466,7 +3466,7 @@ def ARDSportVideo(path, title, img, summ, Merk='false', page=''):
 def ARDSportWDR(): 
 	PLog('ARDSportWDR:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD Neu')								# Home-Button
 	base = "https://images.sportschau.de"
 	logo = base + "/image/3fbb1eaf-fb0a-4f1b-a5a9-44a643839cd5/AAABgTjL3GM/AAABgPp7Db4/16x9-1280/sportschau-logo-sendung-100.jpg"
@@ -3573,7 +3573,7 @@ def ARDSportWDR():
 def ARDSportWDRArchiv(): 
 	PLog("ARDSportWDRArchiv:")
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 
 	base = "https://images.sportschau.de"		# fanarts und thumbs -> Sportschau-Logo
@@ -3769,7 +3769,7 @@ def ARDSportLiga3(title, img, sender="", source=""):
 			MyDialog(msg1, msg2, '')	
 			return
 			
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		#li = home(li, ID='ARD Neu')									# entfällt (SenderLiveListe <-)
 		
 		month = {"Januar":1, "Februar":2, u"März":3, "April":4, "Mai":5,	# Monat numerisch (strftime)
@@ -4009,7 +4009,7 @@ def ARDSportMonatstor(title, path, img):
 	path_org=path
 	img_org=img
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 	
 	title = u"Tor des Monats: [B]%s[/B]" % "Abstimmung"					# Menü Abstimmung
@@ -4065,7 +4065,7 @@ def ARDSportMonatstor(title, path, img):
 def ARDSportMonatstorSingle(title, path, img): 
 	PLog("ARDSportMonatstorSingle:")
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	
 	page = ARDSportLoadPage(title, path, "")
 	if page == '':
@@ -4120,7 +4120,7 @@ def ARDSportTabellen(title, logo, path, year=""):
 	PLog(title); PLog(year)
 	title_org=title; path_org=path
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 	
 	if "1. Bund" in title:
@@ -4208,7 +4208,7 @@ def ARDSportTabellenArchiv(title, path, logo):
 	if page == '':
 		return	
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 
 	base = "https://www.sportschau.de"
@@ -4247,7 +4247,7 @@ def ARDSportTabellenTeam(title, path, logo):
 	if page == '':
 		return	
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 
 	base = "https://www.sportschau.de"
@@ -4290,7 +4290,7 @@ def ARDSportHub(title, path, img, Dict_ID=''):
 	PLog('ARDSportHub: ' + title)
 	
 	base = "https://www.sportschau.de"
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 	
 	if "Moderation" in title:
@@ -4392,7 +4392,7 @@ def ARDSportStart(logo, burger=""):
 	if page == '':
 		return
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD Neu')										# Home-Button
 	img = R(ICON_DIR_FOLDER)										# Burger-img's grauslich
 
@@ -4463,8 +4463,8 @@ def ARDSportLive(title, skip_video=""):
 	if page == '':
 		return
 
-	li = xbmcgui.ListItem()
-	li2= xbmcgui.ListItem()									# -> music, Trennung von video in addDir
+	li = xbmcgui.ListItem(offscreen=True)
+	li2= xbmcgui.ListItem(offscreen=True)									# -> music, Trennung von video in addDir
 	li = home(li, ID='ARD Neu')								# Home-Button
 		
 	import resources.lib.TagesschauXL as TagesschauXL	
@@ -4521,7 +4521,7 @@ def ARDSportAudioStreams(title, path, img, cacheID):
 	if page == '':
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 	
 	cnt = ARDSportMedia(li, title, page)
@@ -4550,7 +4550,7 @@ def ARDSportMedia(li, title, page, path=""):
 			return
 	eof=False
 	if li == "":
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		li = home(li, ID='ARD')						# Home-Button
 		eof=True
 		
@@ -4729,7 +4729,7 @@ def ARDSportNetcastAudios(title, path, img, cacheID):
 		return
 	
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 	
 	for item in items:
@@ -4842,7 +4842,7 @@ def ARDSportSliderSingle(url, title, thumb, Plot, firstblock=False):
 	if page == '':
 		return
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARD')						# Home-Button
 	
 	base = "https://www.sportschau.de"
@@ -4959,7 +4959,7 @@ def ARDSportSliderSingle(url, title, thumb, Plot, firstblock=False):
 # Aufrufer: Main
 def SearchUpdate(title):		
 	PLog('SearchUpdate:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 
 	ret = updater.update_available(VERSION)	
 	#PLog(ret)
@@ -5180,7 +5180,7 @@ def DownloadExtern(url, title, dest_path, key_detailtxt, sub_path=''):
 	PLog('DownloadExtern: ' + title)
 	PLog(url); PLog(dest_path); PLog(key_detailtxt)
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 
 	
@@ -5559,7 +5559,7 @@ def get_subtitles(fulldestpath, sub_path):
 def thread_getpic(path_url_list,text_list,folder=''):
 	PLog("thread_getpic:")
 	PLog(len(path_url_list)); PLog(len(text_list)); PLog(folder);
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 
 	watermark=False; ok="nein"
 	if text_list:										# 
@@ -5739,7 +5739,7 @@ def DownloadTools():
 	vidsize	= humanbytes(vidsize)
 	PLog('Downloadverzeichnis: %s Download(s), %s' % (str(mpcnt), vidsize))
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)								# Home-Button
 	
 	dlpath =  SETTINGS.getSetting('pref_download_path')# Einstellungen: Pfad Downloadverz.
@@ -5872,7 +5872,7 @@ def DownloadsList():
 		MyDialog(msg1, msg2, '')
 		return		
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	ext_list = ['.mp4', '.webm', '.mp3', '.m4a', '.m3u']
 	
@@ -5942,7 +5942,7 @@ def VideoTools(httpurl,path,dlpath,txtpath,title,summary,thumb,tagline):
 	title_org = py2_encode(title)
 	
 	sub_path=''							# s. 1. Ansehen
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	dest_path = SETTINGS.getSetting('pref_download_path')
@@ -6082,7 +6082,7 @@ def DownloadsMove(dfname, textname, dlpath, destpath, single):
 	PLog('DownloadsMove: ');PLog(dfname);PLog(textname);PLog(dlpath);PLog(destpath);
 	PLog('single=' + single)
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 
 	if  os.access(destpath, os.W_OK) == False:
 		if '//' not in destpath:					# Test entfällt bei Shares
@@ -6274,7 +6274,7 @@ def ShowFavs(mode, selected=""):					# Favoriten / Merkliste einblenden
 					os.remove(MERKFILTER)
 				
 	PLog('myfilter: ' + myfilter)
-	li = xbmcgui.ListItem()						
+	li = xbmcgui.ListItem(offscreen=True)						
 	li = home(li, ID=NAME)							# Home-Button
 
 	my_items, my_ordner= ReadFavourites(mode)		# Addon-Favs / Merkliste einlesen
@@ -6617,7 +6617,7 @@ def SenderLiveListePre(title, offset=0):	# Vorauswahl: Überregional, Regional, 
 	playlist = RLoad(PLAYLIST)	# lokale XML-Datei (Pluginverz./Resources)
 	# PLog(playlist)		# nur bei Bedarf
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 		
 	liste = blockextract('<channel>', playlist)
@@ -6695,7 +6695,7 @@ def SenderLiveListePre(title, offset=0):	# Vorauswahl: Überregional, Regional, 
 def EPG_Sender(title, Merk='false'):
 	PLog('EPG_Sender:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	sort_playlist = get_sort_playlist()	# Senderliste + Cache
@@ -6767,7 +6767,7 @@ def EPG_Search(title, query=""):
 		return
 	PLog("query: %s" % query)
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	sort_playlist = get_sort_playlist()									# Senderliste wie EPG.thread_getepg
@@ -6857,7 +6857,7 @@ def EPG_Search2(title, query=""):
 	icon = R("tv-EPG-suche.png")
 	title_org=title
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	EPG_SearchHits = Dict("load", "EPG_SearchHits")
@@ -6980,7 +6980,7 @@ def TVLiveRecordSender(title):
 	if check_Setting('pref_LiveRecord_ffmpegCall') == False:	
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)					# Home-Button
 	
 	duration = SETTINGS.getSetting('pref_LiveRecord_duration')
@@ -7169,7 +7169,7 @@ def EPG_ShowSingle(ID, name, stream_url, pagenr=0):
 	EPG_rec = EPG.EPG(ID=ID, day_offset=pagenr)		# Daten holen
 	PLog(len(EPG_rec))
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	if len(EPG_rec) == 0:			# kann vorkommen, Bsp. SR
@@ -7243,7 +7243,7 @@ def EPG_ShowAll(title, offset=0, Merk='false'):
 	
 	import resources.lib.EPG as EPG
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 
 	# Zeilen-Index: title=rec[0]; EPG_ID=rec[1]; img=rec[2]; link=rec[3];	
@@ -7364,7 +7364,7 @@ def SenderLiveListe(title, listname, fanart, offset=0, onlySender=''):
 				
 	title2 = 'Live-Sender ' + title
 	title2 = title2
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 			
 	playlist = RLoad(PLAYLIST)							# lokale XML-Datei (Pluginverz./Resources)
@@ -7602,7 +7602,7 @@ def SenderLiveSearch(title):
 	page = page1 + page2
 	PLog(page[:60])
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	mediatype='' 						# Kennz. Video für Sofortstart
@@ -7659,7 +7659,7 @@ def list_WDRstreamlinks(url):
 	items = blockextract('withMediaTarget">', page)		# neu 22.04.2026
 	PLog("withMediaTarget: %d" % len(items))	
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	
 	tag = u"zur aktuellen Sendung des WDR"
 	for item in items:
@@ -7719,7 +7719,7 @@ def WDRstream(path, title, img, summ):
 	PLog(m3u8_url)
 	PLog(img)
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 
 	mediatype=''									# Kennz. Video für Sofortstart
@@ -7778,7 +7778,7 @@ def SenderLiveResolution(path, title, thumb, descr, Merk='false', Sender='', sta
 			switch_audio = True
 	if switch_audio or 'sportradio' in path_org:	# sportradio-deutschland o. passende Ext.
 		PLog("Audiolink: %s" % path_org) 
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		li.setProperty('IsPlayable', 'false')			
 		PlayAudio(path_org, title, thumb, Plot=title)  # direkt	
 		return
@@ -7828,7 +7828,7 @@ def SenderLiveResolution(path, title, thumb, descr, Merk='false', Sender='', sta
 	url_m3u8 = path
 	PLog(title); PLog(url_m3u8);
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if "kikade-" in path or path.startswith("https://kika"):
 		li = home(li, ID='Kinderprogramme')		# Home-Button
 	else:
@@ -7889,7 +7889,7 @@ def PlayButtonM3u8(li, url_m3u8, thumb, title, descr, tagline='', sub_path='', s
 	PLog('PlayButtonM3u8:'); 
 	PLog(title); PLog(url_m3u8); PLog(thumb); PLog(tagline);
 	
-	li = xbmcgui.ListItem()								# li kommt hier als String an
+	li = xbmcgui.ListItem(offscreen=True)								# li kommt hier als String an
 	title=unescape(title); title=repl_json_chars(title)
 	
 	tagline	= tagline.replace('||','\n')				# s. tagline in ZDF_get_content
@@ -7915,7 +7915,7 @@ def BilderDasErste(path=''):
 	PLog(path)
 	searchbase = 'https://www.daserste.de/search/searchresult-100.js'
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)				# Home-Button
 	
 	if path == '':										# Gesamt-Seitenübersicht laden
@@ -7980,7 +7980,7 @@ def BilderDasErsteSingle(title, path):
 	PLog("BilderDasErsteSingle:")
 	PLog(title)
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	
 	page, msg = get_page(path)	
 	if page == '':
@@ -8151,7 +8151,7 @@ def ZDF_Start(coll_id, homeID=""):
 		return								
 	PLog("cluster_list: %d, stage_list: %d" % (len(cluster_list), len(stage_list)))	
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	home(li, ID=homeID)						# Home-Button: ZDF, Kinderprogramme
 
 	PLog('Step1_Stage_elems')									# 1. Stage, ausgepackte Einzelbeiträge
@@ -8251,7 +8251,7 @@ def ZDF_Start2(title, index, DictID, homeID):
 	PLog("cluster: " + str(cluster)[:80])
 	PLog("cluster_elems: " + str(cluster_elems)[:80])
 	
-	li = xbmcgui.ListItem(); 
+	li = xbmcgui.ListItem(offscreen=True); 
 	home(li, ID=homeID)						# Home-Button
 
 	ZDF_getHBBTV_content(cluster_elems)
@@ -8290,7 +8290,7 @@ def ZDF_Kat(title):
 	PLog(str(kats[-1])[:80])		
 	
 	homeID="ZDF"
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, homeID)									# Home-Button
 	
 	fanart=R("zdf-kategorien.png")
@@ -8424,7 +8424,7 @@ def ZDF_Graphql_Zapping(title, fanart, config="", cluster=""):
 		xbmcgui.Dialog().notification(msg1,msg2,fanart,3000)
 		return
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, "ZDF")									# Home-Button
 	mediatype=''											# Kennz. Videos im Listing
 	if SETTINGS.getSetting('pref_video_direct') == 'true':
@@ -8496,7 +8496,7 @@ def ZDF_Graphql_ZappingCollections(fanart, config_base):
 	PLog('ZDF_Graphql_ZappingCollections:')
 
 	config_list = ["01", "02", "03", "04", "05"]
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, "ZDF")									# Home-Button
 	
 	for item in config_list:
@@ -8520,7 +8520,7 @@ def ZDF_Graphql_ZappingCollections(fanart, config_base):
 def ZDF_Kat_Plus(title, DictID):								
 	PLog('ZDF_Kat_Plus: ' + title)
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, "ZDF")									# Home-Button
 	
 	# Menü jeweils zw. 2 Marken, Endteil ausreichend trennscharf 
@@ -8583,7 +8583,7 @@ def ZDF_getKatMenu_details(item):
 def ZDF_Barrierearm(title):								
 	PLog('ZDF_Barrierearm:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	coll_id = "4c78d2b1-e4aa-4258-929f-1f547e1b7e8e"
 	ZDF_Start(coll_id, homeID="ZDF")
 
@@ -8766,8 +8766,8 @@ def ZDF_KatSub(title, path, tabid="", endCursor="", typ=""):
 	PLog(str(objs)[:80])
 	PLog("hasNextPage: %s, endCursor: %s" % (hasNextPage, endCursor))
 	
-	li = xbmcgui.ListItem()
-	li2 = xbmcgui.ListItem()							# Video-Listitems
+	li = xbmcgui.ListItem(offscreen=True)
+	li2 = xbmcgui.ListItem(offscreen=True)							# Video-Listitems
 	li = home(li, ID='ZDF')								# Home-Button	
 	
 	PLog("add_navi_menu_Kat:")							# Subnavigation 
@@ -8819,7 +8819,7 @@ def ZDF_get_naviKat(path, DictID, title, homeID="", this_navi=""):
 		path = path.split("#")[0]				# tabid im Pfad entfernen
 	path_org=path
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		li = home(li, ID=homeID)
 	else:	
@@ -8895,7 +8895,7 @@ def ZDF_KatSeriePre(title, path, img):
 		img = img_org
 	PLog("DictID: %s | %s | img: %s" % (DictID, page[:80], img))
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')									# Home-Button		
 			
 	pos = page.find("vodSeasons")
@@ -9057,9 +9057,9 @@ def ZDF_KatSerieExtras(title, DictID, img, mode=""):
 	PLog("videos: %d | %s" % (len(videos), str(videos)[:80]))
 	PLog(videos[0][:80])
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')									# Home-Button	
-	li2 = xbmcgui.ListItem()								# Video-Listitems
+	li2 = xbmcgui.ListItem(offscreen=True)								# Video-Listitems
 
 	mediatype=''											# Kennz. Videos im Listing
 	skiplist=[]
@@ -9172,9 +9172,9 @@ def ZDF_KatSerie(title, path, typ, sid, endCursor=""):
 	PLog(str(collect)[:80])
 	PLog("hasNextPage: %s, endCursor: %s" % (hasNextPage, endCursor))
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')										# Home-Button	
-	li2 = xbmcgui.ListItem()									# Video-Listitems
+	li2 = xbmcgui.ListItem(offscreen=True)									# Video-Listitems
 
 	snodes=[]	
 	base = "https://zdf-prod-futura.zdf.de/mediathekV2/document/%s"
@@ -9300,7 +9300,7 @@ def ZDF_StartWebBeliebt(title):
 		xbmcgui.Dialog().notification(title,msg2,img,3000)		
 		return
 				
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, "ZDF")											# Home-Button
 
 	items = clusters[0]["items"]
@@ -9332,7 +9332,7 @@ def ZDF_Recommendation(title, path, sethome="true"):
 		return
 
 	if sethome:
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		li = home(li, "ZDF")							# Home-Button
 
 	OpName = "Recommendation"	
@@ -9379,8 +9379,8 @@ def ZDF_Recommendation(title, path, sethome="true"):
 def ZDF_Graphql_get_seasons(json_objs, mehr=""):								
 	PLog('ZDF_Graphql_get_seasons:')
 
-	li = xbmcgui.ListItem()
-	li2 = xbmcgui.ListItem()							# Video-Listitems
+	li = xbmcgui.ListItem(offscreen=True)
+	li2 = xbmcgui.ListItem(offscreen=True)							# Video-Listitems
 
 	mediatype=''										# Kennz. Videos im Listing
 	if SETTINGS.getSetting('pref_video_direct') == 'true':
@@ -9684,7 +9684,7 @@ def ZDF_getHBBTV_content(items, max_cnt=0, mark=""):
 	PLog('ZDF_getHBBTV_content:')
 	PLog(str(items)[:60])
 
-	li = xbmcgui.ListItem(); li2 = xbmcgui.ListItem()			# Home-Button Aufr.			
+	li = xbmcgui.ListItem(offscreen=True); li2 = xbmcgui.ListItem(offscreen=True)			# Home-Button Aufr.			
 	mediatype=''												# Kennz. Video für Sofortstart
 	if SETTINGS.getSetting('pref_video_direct') == 'true':
 		mediatype='video'
@@ -9872,7 +9872,7 @@ def ZDF_RubrikSingle(url, title, cindex="", homeID=""):
 	
 	#--------------------------------------------------------# Step 1 Cluster-Liste
 	if not cindex:
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		home(li, ID='ZDF')
 		
 		cindex=0
@@ -9906,7 +9906,7 @@ def ZDF_RubrikSingle(url, title, cindex="", homeID=""):
 			return				
 
 		my_cluster=cluster[int(cindex)]
-		li = xbmcgui.ListItem(); li2 = xbmcgui.ListItem();
+		li = xbmcgui.ListItem(offscreen=True); li2 = xbmcgui.ListItem(offscreen=True);
 		home(li, ID='ZDF')
 		mediatype=''												# Kennz. Videos im Listing
 		if SETTINGS.getSetting('pref_video_direct') == 'true':
@@ -10286,7 +10286,7 @@ def ZDF_Search(query=None, title='Search', s_type=None, offset='0'):
 		searchResult=0
 	PLog("items_all: %d, items: %d"  % (len(items_all), len(items)))
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 
 	if not searchResult:
 		query = (query.replace('%252B', ' ').replace('+', ' ')) # quotiertes ersetzen
@@ -10297,7 +10297,7 @@ def ZDF_Search(query=None, title='Search', s_type=None, offset='0'):
 				
 	query = (query.replace('%252B', ' ').replace('+', ' ')) # quotiertes ersetzen
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	home(li, ID="ZDF")						# Home-Button
 	ZDF_getHBBTV_content(items, max_cnt, mark=query)
 	
@@ -10305,7 +10305,7 @@ def ZDF_Search(query=None, title='Search', s_type=None, offset='0'):
 		next_offset = offset + max_cnt
 		PLog("next_offset: %d, max_cnt: %d, searchResult: %d" % (next_offset, max_cnt, searchResult))
 		query = query_org.replace('+', ' ')
-		li = xbmcgui.ListItem()							# Kontext-Doppel verhindern	
+		li = xbmcgui.ListItem(offscreen=True)							# Kontext-Doppel verhindern	
 		title = "[B]Mehr[/B] Ergebnisse im ZDF zeigen zu: >[B]%s[/B]<"  % cleanmark(query)
 		tag = u"Ergebnisse ab [B]%d von %d[/B]" % (next_offset+1, searchResult)
 		query_org=py2_encode(query_org); 
@@ -10333,7 +10333,7 @@ def ZDF_VerpasstWoche(name, title, homeID=""):									# Wochenliste ZDF Mediath
 	if sfilter == '' or sfilter == False:						# 'Alle ZDF-Sender' nur bei zdf-cdn-api
 		sfilter = 'ZDF'											# Default ZDF
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if homeID:
 		li = home(li, ID=homeID)				# Home-Button extern
 	else:
@@ -10438,8 +10438,8 @@ def ZDF_Verpasst(title, zdfDate, sfilter="", EPGsender=""):
 	PLog('mediatype: ' + mediatype); 
 	
 	streamlinks  = get_ZDFstreamlinks()	 + get_ARDstreamlinks()		# 
-	li = xbmcgui.ListItem()
-	li2 = xbmcgui.ListItem()										# mediatype='video': eigene Kontextmenüs in addDir	
+	li = xbmcgui.ListItem(offscreen=True)
+	li2 = xbmcgui.ListItem(offscreen=True)										# mediatype='video': eigene Kontextmenüs in addDir	
 							
 	if EPGsender:
 		epg = Dict('load', "ZDF_Verpasst_EPG")	
@@ -10681,7 +10681,7 @@ def ZDF_AZ(name, ID=""):						# name = "Sendungen A-Z"
 	PLog(ID) 
 	if not ID:
 		ID="ZDF"
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, "ZDF")						# Home-Button
 	
 	azlist = list(string.ascii_uppercase)
@@ -10793,7 +10793,7 @@ def ZDF_AZList(title, element, ID="", endCursor=""):					# ZDF-Sendereihen zum g
 	PLog(str(objs)[:80])
 	PLog("hasNextPage: %s, endCursor: %s" % (hasNextPage, endCursor))
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=ID)								# Home-Button
 
 	if objs:
@@ -10881,9 +10881,9 @@ def ZDF_FlatListEpisodes(sid):
 	PLog('ZDF_FlatListEpisodes: ' + sid)
 	CacheTime = 43200											# 12 Std.
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')										# Home-Button			
-	li2 = xbmcgui.ListItem()									# mediatype='video': eigene Kontextmenüs in addDir							
+	li2 = xbmcgui.ListItem(offscreen=True)									# mediatype='video': eigene Kontextmenüs in addDir							
 	
 	#															# headers wg. häufiger timeouts
 	path = "https://zdf-prod-futura.zdf.de/mediathekV2/document/%s" % sid 
@@ -11085,7 +11085,7 @@ def ZDF_Graphql_Livestream(title, thumb, tag,  summ, ptmdTemplate, canon):
 		PlayVideo(url=m3u8_url, title=title, thumb=thumb, Plot=title, live="true")
 		return
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	title=py2_encode(title); Plot=py2_encode(Plot); thumb=py2_encode(thumb); 
 	fparams="&fparams={'url': '%s', 'title': '%s', 'thumb': '%s', 'Plot': '%s', 'live': 'true'}" %\
 		(quote_plus(m3u8_url), quote_plus(title), quote_plus(thumb), quote_plus(Plot)) 
@@ -11137,7 +11137,7 @@ def ZDF_getLivestreams(title):
 	mediatype='' 						# Kennz. Video für Sofortstart
 	if SETTINGS.getSetting('pref_video_direct') == 'true':
 		mediatype='video'
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID="ZDF")				# Home-Button
 	
 	zdf_streamlinks = get_ZDFstreamlinks()			# Streamlinks für ZDF-Sender 
@@ -11254,7 +11254,7 @@ def ZDF_getApiStreams(path, title, gui=True):
 	ptmdTemplate = unquote(ptmdTemplate)								# Bsp.: ..synchron_sdg_pur%2F3					
 	PLog("ptmdTemplate: " + ptmdTemplate)
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if gui:
 		li = home(li, ID='ZDF')								# Home-Button	
 
@@ -12341,7 +12341,7 @@ def Parseplaylist(li, url_m3u8, thumb, geoblock, descr, sub_path='', stitle='', 
 			return
 	
 	
-	li = xbmcgui.ListItem()	
+	li = xbmcgui.ListItem(offscreen=True)	
 	lines = playlist.splitlines()
 	# PLog(lines)
 	BandwithOld 	= ''			# für Zwilling -Test (manchmal 2 URL für 1 Bandbreite + Auflösung) 
@@ -12479,7 +12479,7 @@ def StreamsShow(title, Plot, img, geoblock, ID, sub_path='', HOME_ID="ZDF"):
 	PLog('StreamsShow:'); PLog(ID)
 	title_org = title; 
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=HOME_ID)						# Home-Button
 
 	Stream_List = Dict("load", ID)
@@ -12623,7 +12623,7 @@ def router(paramstring):
 					PLog("func_error_lib: " + str(exception))
 					func = ''
 				if func == '':						# Modul nicht geladen - sollte nicht
-					li = xbmcgui.ListItem()			# 	vorkommen - s. Addon-Start
+					li = xbmcgui.ListItem(offscreen=True)			# 	vorkommen - s. Addon-Start
 					msg1 = "Modul %s fehlt / ist nicht geladen" % dest_modul
 					msg2 = "oder Funktion %s wurde nicht gefunden." % newfunc
 					msg3 = "Alter Eintrag in Merkliste oder Favoriten?"

@@ -440,7 +440,7 @@ def JobMain(action, start_end='', title='', descr='',  sender='', url='', setSet
 def JobListe():														# Liste, Job-Status, Jobs löschen
 	PLog("JobListe:")
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)											# Home-Button
 	
 	if os.path.exists(JOBFILE):	

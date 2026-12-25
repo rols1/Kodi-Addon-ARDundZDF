@@ -95,7 +95,7 @@ CurSender = 'phoenix:phoenix::tv-phoenix.png:phoenix'
 def Main_phoenix():
 	PLog('Main_phoenix:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	liICON_TVLIVE = home(li, ID=NAME)			# Home-Button
 
 	if SETTINGS.getSetting('pref_use_mvw') == 'true':
@@ -247,7 +247,7 @@ def phoenix_Search(query='', nexturl=''):
 def phoenix_Live(href, title, Plot):	
 	PLog('phoenix_Live:')
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='phoenix')			# Home-Button
 
 	img = ICON_TVLIVE

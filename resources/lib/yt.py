@@ -144,7 +144,7 @@ def MVWSearch(title, sender, offset=0, query='', home_id='', myfunc=''):
 		MyDialog(msg1, '', '')	
 		return	
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	if home_id:
 		li = home(li, home_id)				# Home-Button
 	else:
@@ -229,7 +229,7 @@ def MVWSearch(title, sender, offset=0, query='', home_id='', myfunc=''):
 	PLog(offset); PLog(lsize)										# Mehr-Button
 	new_offset = offset + lsize
 	PLog("new_offset: %d" % offset)	
-	li = xbmcgui.ListItem()											# Kontext-Doppel verhindern
+	li = xbmcgui.ListItem(offscreen=True)											# Kontext-Doppel verhindern
 	if new_offset < totalResults:
 		title = "Mehr zu: [B]%s[/B]" % query
 		tag = "weiter ab  %d | gesamt: %d" % (new_offset+1, totalResults)
@@ -292,7 +292,7 @@ def MVWSingleVideo(title,Plot,home_id,url_sub='',url_low='',url_med='',url_hd=''
 	Dict("store", '%s_MP4_List' % ID, MP4_List) 
 	Dict("store", '%s_HBBTV_List' % ID, HBBTV_List) 
 	
-	li = xbmcgui.ListItem(); thumb = R("suche_mv.png")
+	li = xbmcgui.ListItem(offscreen=True); thumb = R("suche_mv.png")
 	geoblock=''; sub_path=url_sub; HOME_ID=home_id
 	ardundzdf.build_Streamlists_buttons(li,title,thumb,geoblock,Plot,sub_path,\
 		HLS_List,MP4_List,HBBTV_List,ID,HOME_ID)

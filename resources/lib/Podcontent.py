@@ -110,7 +110,7 @@ def DownloadMultiple(key):									# Sammeldownloads
 	downl_list =  Dict("load", key)
 	# PLog('downl_list: %s' % downl_list)
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ARDaudio')							# Home-Button
 	
 	rec_len = len(downl_list)

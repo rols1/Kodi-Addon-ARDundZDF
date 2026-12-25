@@ -122,7 +122,7 @@ KIKA_HEADERS	="{'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.3
 def Main_childs():
 	PLog('Main_childs:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)			# Home-Button
 		
 	title = "ARD - Kinder und Familie"
@@ -178,7 +178,7 @@ def Main_childs():
 def Main_TIVI(title=''):
 	PLog('Main_TIVI:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 			
 	if SETTINGS.getSetting('pref_use_mvw') == 'true':
@@ -221,7 +221,7 @@ def Main_TIVI(title=''):
 def Main_KIKA(title=''):
 	PLog('Main_KIKA:')
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	# Historie KiKA + KiKANiNCHEN: de.wikipedia.org/wiki/KiKA
@@ -257,7 +257,7 @@ def Main_KIKA(title=''):
 #
 def Kikaninchen_Menu():
 	PLog('Kikaninchen_Menu:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	homeID = 'Kinderprogramme'
 	li = home(li, ID=homeID)			# Home-Button
 	
@@ -342,7 +342,7 @@ def KiKA_Barrierearm(title, platform, thumb, cindex=""):
 		
 	#--------------------------------------------------------# Step 1 Cluster-Liste
 	if not cindex:
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		li = home(li, ID="Kinderprogramme")			# Home-Button
 		
 		cnt=0; 
@@ -391,7 +391,7 @@ def KiKA_get_ackley_json(title, items, thumb, platform):
 	PLog('KiKA_get_ackley_json: %s' % title)
 	PLog(str(items)[:80])
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID="Kinderprogramme")			# Home-Button
 	
 	base_kika = "https://www.kika.de"; v="searchImage"; w="1920"
@@ -468,7 +468,7 @@ def Kika_SingleBeitrag(title, path, thumb, Plot):
 		xbmcgui.Dialog().notification("%s:" % title, "Video leider nicht gefunden",icon,3000,sound=True)
 		return
 		
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 
 	Plot_par = Plot
@@ -626,7 +626,7 @@ def ARD_getHBBTV_content(wtitle, elems):
 	base_serie = "https://api.ardmediathek.de/page-gateway/pages/ard/grouping/%s?embedded=true&seasoned=true"
 
 	homeID="Kinderprogramme"	
-	li = xbmcgui.ListItem(); li2 = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True); li2 = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=homeID)		# Home-Button			
 	mediatype=''												# Kennz. Video für Sofortstart
 	if SETTINGS.getSetting('pref_video_direct') == 'true':
@@ -724,7 +724,7 @@ def KiKA_AZ(button="", href=""):
 		return
 		
 	homeID="Kinderprogramme"
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=homeID)			# Home-Button
 	#--------------------------------------------------------------		# Step 1 Buchstaben + Linkliste
 	if not href:
@@ -791,7 +791,7 @@ def KiKA_AZ(button="", href=""):
 #
 def Kika_Live():
 	PLog('Kika_Live:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	import resources.lib.EPG as EPG
@@ -846,7 +846,7 @@ def Kika_Live():
 # Aufruf: Main_KIKA	
 def MausLive():
 	PLog('MausLive:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	#---------------------						# Live Start: akt. Audiostream + PRG-Hinweis
@@ -915,7 +915,7 @@ def MausLive():
 # Aufruf: MausLive	
 def Maus_Audiobooks(title, url):
 	PLog('Maus_Audiobooks:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	page, msg = get_page(url)	
@@ -979,7 +979,7 @@ def Maus_Audiobooks(title, url):
 #
 def Maus_MediaObjects(title, url):
 	PLog('Maus_MediaObjects:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	page, msg = get_page(url)	
@@ -1041,7 +1041,7 @@ def Kikaninchen_VideoSinglexxxx(path, title):
 		MyDialog(msg1, msg2, '')	
 		return
 	
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	title = stringextract("<headline>", "</headline>", page)
@@ -1131,7 +1131,7 @@ def Kikaninchen_VideoSinglexxxx(path, title):
 #
 def KikaninchenLieder():	
 	PLog('KikaninchenLieder:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	base_assets = "https://www.kika.de/_next-api/proxy/v1/videos/%s/assets?platform=kikaninchen" 
@@ -1216,7 +1216,7 @@ def KikaninchenLieder():
 # Auflistung 0-9 (1 Eintrag), A-Z (einzeln) 			
 def Tivi_AZ():
 	PLog('Tivi_AZ:')
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='Kinderprogramme')			# Home-Button
 	
 	azlist = list(string.ascii_uppercase)
@@ -1249,7 +1249,7 @@ def Tivi_AZ_Sendungen(name, img, element=None):
 		element = "0 - 9"
 	
 	title=name; ID="Kinderprogramme"
-	li = xbmcgui.ListItem()				# Home-Button in ZDF_AZList
+	li = xbmcgui.ListItem(offscreen=True)				# Home-Button in ZDF_AZList
 	ardundzdf.ZDF_AZList(title, element, ID)
 	
 	return

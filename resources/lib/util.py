@@ -708,7 +708,7 @@ def up_low(line, mode='up'):
 #		Kodi-Problem: werden für eine Liste verschiedene Kontext-Einträge angelegt, verwendet
 #			Kodi alle definierten Einträge. Unpassende Kontext-Einträge lassen sich nur durch
 #			zusätl. Listenelemente erreichen, z.B. 1 Element für Folgebeiträge und 1 Element
-#			für Einzelvideos, z.B. li2=xbmcgui.ListItem() in get_json_content (ARDnew).
+#			für Einzelvideos, z.B. li2=xbmcgui.ListItem(offscreen=True) in get_json_content (ARDnew).
 #
 #	Sortierung: i.d.R. unsortiert (Reihenfolge wie Web), erford. für A-Z-Seiten (api/podcasts)
 #		Hinw.: bei Sortierung auf Homebutton verzichten 
@@ -3341,7 +3341,7 @@ def LiveRecord(url, title, duration, laenge, epgJob='', JobID=''):
 	import resources.lib.EPG as EPG					# -> now
 	import resources.lib.epgRecord as epgRecord		# setjob in epgRecord.JobMain
 
-	li = xbmcgui.ListItem()
+	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID=NAME)							# Home-Button
 	
 	
@@ -3758,7 +3758,7 @@ def PlayVideo(url, title, thumb, Plot, sub_path=None, playlist='', seekTime=0, M
 	Plot=(Plot.replace('[B]', '').replace('[/B]', ''))	# Kodi-Problem: [/B] wird am Info-Ende platziert
 	url=url.replace('\\u002F', '/')						# json-Pfad noch unbehandelt
 
-	li = xbmcgui.ListItem(path=url)		
+	li = xbmcgui.ListItem(path=url, offscreen=True)		
 	# li.setArt({'thumb': thumb, 'icon': thumb})
 	li.setArt({'poster': thumb, 'banner': thumb, 'thumb': thumb, 'icon': thumb, 'fanart': thumb})	
 	
@@ -4224,7 +4224,7 @@ def PlayAudio(url, title, thumb, Plot, header=None, FavCall=''):
 	
 	PLog('Player_Url: ' + url)
 
-	li = xbmcgui.ListItem(path=url)				# ListItem + Player reicht für BR
+	li = xbmcgui.ListItem(path=url, offscreen=True)				# ListItem + Player reicht für BR
 	li.setArt({'thumb': thumb, 'icon': thumb})
 	ilabels = ({'Title': title})
 	ilabels.update({'Comment': '%s' % Plot})	# Plot im MusicPlayer nicht verfügbar
@@ -4652,7 +4652,7 @@ def get_streams_from_link(medialink):
 	PLog("get_streams_from_link: " + medialink)
 	
 	if SETTINGS.getSetting('pref_video_direct') == 'false': 		# für Einzelaufl. erforderlich 
-		li = xbmcgui.ListItem()
+		li = xbmcgui.ListItem(offscreen=True)
 		li = home(li, ID=NAME)										# Home-Button
 
 	if "|" in medialink:											# Yatse sendet Link doppelt: Link|Link; 
