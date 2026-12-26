@@ -17,13 +17,16 @@
 #	Stand: 27.07.2026
 #	
  
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.request",
+	"time", "datetime", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcgui, xbmcaddon
-from kodi_six.utils import py2_encode, py2_decode
+from kodi_six.utils import py2_encode
  
 import os, sys
 import time
 import datetime
-from datetime import date
 
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
@@ -40,7 +43,11 @@ if "'context'" in str(sys.argv) or "ShowSumm" in str(sys.argv):
 	from util import *									# Aufruf Kontextmenü
 	msg = "callfrom_context"
 else:
-	from resources.lib.util import *
+	from resources.lib.util import (
+		Dict, MyDialog, PLog, R, RLoad, RSave, SETTINGS, blockextract,
+		cleanhtml, getRedirect, get_ZDFstreamlinks, get_page, get_summary_pre,
+		json, re, refresh_streamlinks, repl_json_chars, stringextract,
+		textviewer, transl_wtag, unescape, unquote, up_low )
 	msg = "callfrom_router"
 PLog(msg)
 

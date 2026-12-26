@@ -18,36 +18,36 @@
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request",
+	"datetime", "time", "threading", "glob", "shutil", "io", "gzip", "base64",
+	"json", "pickle", "re", "string", "textwrap", "shlex" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
 
 # Standard:
-import os, sys, subprocess
+import os, sys
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:					
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve 
-	from urllib2 import Request, urlopen, URLError, HTTPRedirectHandler
+	from urllib import quote, unquote, quote_plus, unquote_plus, urlretrieve 
+	from urllib2 import Request, urlopen
 
-	from urlparse import urljoin, urlparse, urlunparse , urlsplit, parse_qs
+	from urlparse import urlparse
 	LOG_MSG = xbmc.LOGNOTICE 				# s. PLog
 elif PYTHON3:				
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs  
-	from urllib.request import Request, urlopen, urlretrieve, HTTPRedirectHandler
+	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlparse  
+	from urllib.request import Request, urlopen, urlretrieve
 
-	from urllib.error import URLError
 	LOG_MSG = xbmc.LOGINFO 					# s. PLog
 	try:									
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
 		pass
-try:
-	import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
-	requests_modul="true"
-except Exception as exception:				# möglich: "future feature annotations is not defined",
-	requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
-				
+
 import time, datetime
 from time import sleep  	# PlayVideo
 
@@ -57,7 +57,7 @@ from threading import Timer	# KeyListener
 
 import glob, shutil
 from io import BytesIO	# Python2+3 -> get_page (compressed Content), Ersatz für StringIO
-import gzip, zipfile
+import gzip
 import base64 			# url-Kodierung für Kontextmenüs
 import json				# json-Objekte
 import pickle			# persistente Variablen/Objekte
@@ -1373,7 +1373,9 @@ def getRedirect(path, header="", stream=False):
 	page=""; msg="HTTP-Status: "; rstatus=200
 	parsed = urlparse(path)
 
-	if not requests_modul:
+	try:
+		import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
+	except:
 		PLog("requests_modul_missing | no_getRedirect")
 		msg=""
 		return path, msg											# Fallback: ohne Redirect
@@ -3400,6 +3402,7 @@ def LiveRecord(url, title, duration, laenge, epgJob='', JobID=''):
 
 	try:
 		PIDffmpeg = ''
+		import subprocess
 		sp = subprocess.Popen(args, shell=False)
 		PLog('sp: ' + str(sp))					# "None args" OK, da Call hier ohne wait
 
@@ -4731,7 +4734,7 @@ def get_streams_from_link(medialink):
 
 	#	-----------------------------------							# 3sat-Quellen
 	if "/www.3sat.de/" in medialink:
-		from  resources.lib.my3Sat import SingleBeitrag, my3sat_content, DreiSat_HBBTV, DreiSat_HBBTV_HTML
+		from  resources.lib.my3Sat import SingleBeitrag, DreiSat_HBBTV, DreiSat_HBBTV_HTML
 		ID="3sat"
 		PLog("get_streams_from_link_%s" % ID)		
 		try:

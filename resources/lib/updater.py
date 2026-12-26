@@ -19,38 +19,33 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
-from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.request", "shutil",
+	"zipfile", "re", "io", "time", "resources.lib.util" ]
+
+from kodi_six import xbmc, xbmcaddon, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
-from kodi_six.utils import py2_encode, py2_decode
+from kodi_six.utils import py2_encode
 
 import os, sys
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:					
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve 
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse , urlsplit, parse_qs 
+	from urllib2 import urlopen 
 elif PYTHON3:				
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs  
-	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
+	from urllib.request import urlopen
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
 		pass
-
-try:
-	import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
-	requests_modul="true"
-except Exception as exception:				# möglich: "future feature annotations is not defined",
-	requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
 
 # Standard:
 import shutil						# Dir's löschen
 import zipfile, re
 import io 							# Python2+3 -> update() io.BytesIO für Zipfile
 
-from resources.lib.util import *
+from resources.lib.util import MyDialog, PLog, RLoad, RSave, stringextract
  
 ADDON_ID      	= 'plugin.video.ardundzdf'
 SETTINGS 		= xbmcaddon.Addon(id=ADDON_ID)
@@ -77,6 +72,12 @@ def get_latest_version():
 		release_feed_url = ('https://github.com/{0}/releases.atom'.format(GITHUB_REPOSITORY))
 		PLog(release_feed_url)
 			
+		try:
+			import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
+			requests_modul="true"
+		except Exception as exception:				# möglich: "future feature annotations is not defined",
+			requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
+
 		if not requests_modul:
 			PLog("requests_modul_missing")
 			r = urlopen(release_feed_url)
@@ -137,6 +138,12 @@ def update(url, ver):
 		msg2 = 'Update erfolgreich - weiter zum aktuellen Addon'  	# Kodi: kein Neustart notw.
 		try:
 			dest_path 	= xbmc.translatePath("special://home/addons/")
+			try:
+				import requests							# ab Aug. 2025 via addon.xml nach Redirect-Problemen mit httplib2
+				requests_modul="true"
+			except Exception as exception:				# möglich: "future feature annotations is not defined",
+				requests_modul = ""						# anscheinend abhängig von python-Version 3.5 / 3.6 
+
 			if not requests_modul:
 				r 			= urlopen(url)
 				PLog('Mark1_1')

@@ -14,33 +14,37 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "signal", "datetime", "threading", "random",
+	"resources.lib.util", "resources.lib.EPG" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
-from kodi_six.utils import py2_encode, py2_decode
+from kodi_six.utils import py2_encode
 
-import os, sys, subprocess, signal 
+import os
+import sys
+import signal
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	pass
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs
-	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
 		pass
 
-import time, datetime
-import glob
+import datetime
 from threading import Thread	
 import random						# Zufallswerte für JobID
 
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, HANDLE, LiveRecord, MakeDetailText, MyDialog, NAME, PLog, R, RSave,
+	ReadJobs, addDir, check_AddonXml, check_file, cleanmark, get_Setting, home,
+	humanbytes, make_filenames, re, seconds_translate, stringextract )
 import resources.lib.EPG as EPG
 
 ADDON_ID      	= 'plugin.video.ardundzdf'
@@ -820,7 +824,6 @@ def test_jobs():
 #
 def get_active_dls():
 	PLog('get_active_dls_start:')
-	import threading
 			
 	xbmc.sleep(1000)							# Pause für Datei-OP durch Haupt-PRG		
 			
