@@ -36,8 +36,14 @@ from datetime import timedelta
 import json				# json-Objekte
 import string
 import importlib		# dyn. Laden zur Laufzeit, s. router
-from threading import Thread
 
+from threading import Thread
+import queue
+import threading
+import uuid
+
+msg_thread = queue.Queue()	# Thread-Meldungen mit job_ und thread_id
+job_id = uuid.uuid4().hex
 
 # ständige Addonmodule - Rest dyn. in router
 import resources.lib.updater as updater	
@@ -414,7 +420,7 @@ def Main():
 
 	icon = R(ICON_MAIN_ARD)
 	label 		= NAME
-	li = xbmcgui.ListItem("ARD und ZDF", offscreen=True)
+	li = xbmcgui.ListItem(offscreen=True)
 	
 	
 	if SETTINGS.getSetting('pref_use_mvw') == 'true':
@@ -2471,7 +2477,7 @@ def AudioSenderPrograms(org=''):
 	CacheTime = 3600													# 1 Std.
 
 	li = xbmcgui.ListItem(offscreen=True)
-	li = home(li, ID='ARD Sounds')									# Home-Button
+	li = home(li, ID='ARD Sounds')										# Home-Button
 	fanart = R(ICON_MAIN_AUDIO)
 
 	path = "https://api.ardaudiothek.de/organizations"					# api=Webjson		
@@ -3344,7 +3350,7 @@ def ARDSportVideo(path, title, img, summ, Merk='false', page=''):
 
 		
 	li = xbmcgui.ListItem(offscreen=True)
-	#li = home(li, ID='ARD')						# Home-Button (in WDRstream gesetzt)
+	#li = home(li, ID='ARD')										# Home-Button (in WDRstream gesetzt)
 
 	if video_src.endswith('.js'):									# //deviceids-medp-id1.wdr.de/../2581397.js
 		page, msg = get_page(video_src)								# json mit (nur) Videoquellen laden
@@ -4464,7 +4470,7 @@ def ARDSportLive(title, skip_video=""):
 		return
 
 	li = xbmcgui.ListItem(offscreen=True)
-	li2= xbmcgui.ListItem(offscreen=True)									# -> music, Trennung von video in addDir
+	li2= xbmcgui.ListItem(offscreen=True)					# -> music, Trennung von video in addDir
 	li = home(li, ID='ARD Neu')								# Home-Button
 		
 	import resources.lib.TagesschauXL as TagesschauXL	
@@ -5244,6 +5250,7 @@ def DownloadExtern(url, title, dest_path, key_detailtxt, sub_path=''):
 				
 	xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)	# return blockt hier bis Thread-Ende									
 	return
+
 #---------------------------
 # interne Download-Routine für MP4, MP3 u.a. mittels urlretrieve 
 #	Download-Routine für Bilder: thread_getpic
@@ -5255,15 +5262,19 @@ def DownloadExtern(url, title, dest_path, key_detailtxt, sub_path=''):
 #	Request (stackoverflow: alternative-of-urllib-urlretrieve-in-python-3-5)
 # 25.01.2022 hinzugefügt nach Ende Einzeldownload: Entfernung Lock DL_CHECK, 
 #	Entf. in Monitor epgRecord.get_active_dls nicht sicher
-# 19.02.2022 Nachrüstung GetOnlyRedirect vor urlretrieve für Audiothek
+# 19.02.2022 GetOnlyRedirect vor urlretrieve für Audiothek - deaktiviert
 #
 def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list='',timemark='',notice=True,sub_path="",dtyp=""):
 	PLog("thread_getfile:")
-	PLog(url); PLog(fulldestpath); PLog(len(path_url_list)); PLog(timemark); PLog(notice); 
-
+	PLog("%s | %s | %s | %s | %s | %s | %s" % (url, fulldestpath, path_url_list, timemark, notice, sub_path, dtyp)); 
 	icon = R('icon-downl-dir.png')
+
+	thread_id = threading.get_ident()
+	msg_thread.put((job_id, "Thread_Start", thread_id))
+	PLog(msg_thread.get())  								# (job_id, "Start", thread_id)
+
 	try:
-		if path_url_list:									# Sammeldownloads (Podcast, DownloadStaffel)
+		if path_url_list:									# Sammeldownloads (Podcast)
 			min_anz = 0
 			if path_url_list[-1].endswith(".mp3"):			# einz. Podcasts durchwinken
 				min_anz = 1
@@ -5279,16 +5290,11 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			for item in path_url_list:
 				cnt=cnt+1
 				msg1 = u"Download aktuell:"
-				# Videoformate bei Bedarf erweitern. Bisher (2026) genügt
-				#	webm auch für VP8/Vorbis und VP9/Opus. 
-				if item.endswith(".mp4") or item.endswith(".webm"):
-					msg2 = "Video: %d von %d" % (cnt, len(path_url_list))
-				else:
-					msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
+				msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
 				xbmcgui.Dialog().notification(msg1,msg2,icon,2000,sound=False)
 				PLog(item)
 				path, url = item.split('|')	
-				# new_url, msg = getRedirect(url)			 # für Audiothek erforderlich, s.u.
+				# new_url, msg = getRedirect(url)			# für Audiothek erforderlich, s.u.
 				new_url = url								# wg. Problem mit Streamerkennung ausgesetzt                                        
 				if new_url == '':							# 30.03.2022 weiter ohne Exception
 					msg1 = "Fehler"
@@ -5320,33 +5326,38 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			if SETTINGS.getSetting('pref_load_subtitles') == 'true':		
 				if sub_path and 'Video' in dtyp:				# Untertitel verfügbar?
 					subget = True
-					subname = os.path.split(sub_path)[1]
 					msg3 = u"%s\nUntertitel werden zusätzlich geladen" % (msg3)					  
-
 			if notice and SETTINGS.getSetting('pref_dl_showinfo') == 'true':
 				ret=MyDialog(msg1, msg2, msg3, ok=False, yes='OK')
 				if ret  == False:
 					return
+
 			if pathtextfile:
-				RSave(pathtextfile, storetxt, withcodec=True)			# Text speichern
+				ret = RSave(pathtextfile, storetxt, withcodec=True)			# Text speichern
+				PLog("store_txt: " + str(ret))			
+
 				if SETTINGS.getSetting('pref_create_nfo') == "true":	# nfo-Datei erzeugen
-					if url.endswith('.mp4') or '.mp4' in url or url.endswith('.webm'):
+					# Debug: erweitern mit .index.html für internen Download
+					if url.endswith('.mp4') or '.mp4' in url or url.endswith('.webm'): 
 						msg = MakeJpegNfo(pathtextfile, storetxt)			# Modul util
 						nfo_msg1 = u"nfo-Datei zum Video:"
 						nfo_msg2 = u"Erzeugung fehlgeschlagen!"
-						if msg == True:
+						if not msg:
 							nfo_msg2 = "erfolgreich erzeugt."
 						PLog("%s | %s" % (nfo_msg1, nfo_msg2))
 						#xbmcgui.Dialog().notification(nfo_msg1,nfo_msg2,icon,2000,sound=False)				
 				
-			# Fortschrittsbalken nur mit ermittelter Länge möglich:
-			if clen and SETTINGS.getSetting('pref_use_pgbar') == 'true':	# mit Fortschrittsbalken 
+			if subget:											# Untertitel holen 
+				get_subtitles(fulldestpath, sub_path)			# -> subtitles (ARDundZDF addon_data)
+
+			# Fortschrittsbalken nur mit ermittelter Länge + notice=True möglich :
+			if clen and notice and SETTINGS.getSetting('pref_use_pgbar') == 'true':	# Fortschrittsbalken 
 				msg = get_chunks(url, clen, fulldestpath)
 				if msg:
 					raise Exception(msg)
 			else:
 				if os.path.exists(DL_CNT):						# Datei dl_cnt
-					with open(DL_CNT,'r+') as f:				# Anz. Downloads schreiben -> get_active_dls
+					with open(DL_CNT,'r+') as f:				# Anz. Downloads aktualisieren -> get_active_dls
 						line = f.read()
 						new_len=clen
 						if line == '' or line.startswith('0|'):	# leer / 0
@@ -5363,15 +5374,18 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 						PLog("line_start_dl: %s" % line)
 				else:
 					with open(DL_CNT,'w') as f:
-						f.write("1|%s" % str(clen))					
+						f.write("1|%s" % str(clen))				# Format: 1|123000123			
 				# new_url, msg = getRedirect(url)				# für Audiothek erforderlich
 				new_url=url										# s.o. Sammeldownloads
 				if new_url == '':
 					raise Exception("Quelle nicht gefunden")
-				urlretrieve(new_url, fulldestpath)				
+
+#				url="/tmp2/Austausch/00/Merkel_Macron.mp4"
+#				dest="/tmp2/Austausch/00/Merkel_Macron.bak"
+#				shutil.copy(url,dest)
+				urlretrieve(new_url, fulldestpath)
 				#xbmc.sleep(1000*30)	# Debug
-			if subget:											# Untertitel holen 
-				get_subtitles(fulldestpath, sub_path)
+#				xbmc.sleep(2000)
 			
 			# time.sleep(10)											# Debug
 			line=''
@@ -5380,7 +5394,7 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			if notice:
 				xbmcgui.Dialog().notification(msg1,msg2,icon,4000)	# Fertig-Info
 				if os.path.exists(DL_CNT):						# Datei dl_cnt
-					with open(DL_CNT,'r+') as f:				# Anz. Downloads verringern -> get_active_dls
+					with open(DL_CNT,'r+') as f:				# Anz. Downloads verringern -> get_active_dls (epgRecord)
 						line = f.read()
 						new_len=clen
 						cnt, old_len = line.split("|")
@@ -5402,17 +5416,25 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 							PLog("Lock_entfernt")
 							if os.path.exists(DL_CHECK):		
 								os.remove(DL_CHECK)						
-			
+							if os.path.exists(DL_CNT):
+								os.remove(DL_CNT)
 				
 	except Exception as exception:
 		PLog("thread_getfile_error:" + str(exception))
-		if os.path.exists(DL_CHECK):							# Abbruchsignal -> 	epgRecord.get_active_dls
-			os.remove(DL_CHECK)						
 		msg1 = 'Download fehlgeschlagen'
 		msg2 = 'Fehler: %s' % str(exception)		
 		if notice:
 			MyDialog(msg1, msg2, '')
+		
+	msg_thread.put((job_id, "Thread_End", thread_id))		
+	PLog(msg_thread.get())  									# (job_id, "Thread_End", thread_id)
+#	thread.join()           									# wartet auf das tatsächliche Thread-Ende
 
+	if os.path.exists(DL_CHECK):		
+		os.remove(DL_CHECK)						
+	if os.path.exists(DL_CNT):
+		os.remove(DL_CNT)		
+	
 	return
 
 #---------------------------
@@ -5420,7 +5442,7 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 # Aufrufer: thread_getfile
 #
 def get_content_length(url):
-	PLog('get_content_length:')
+	PLog('get_content_length: ' + url)
 	UrlopenTimeout = 3
 	try:
 		req = Request(url)	
@@ -5431,11 +5453,11 @@ def get_content_length(url):
 		else:
 			h = r.getheader('Content-Length')
 			clen = h
-		# PLog(h)
+		PLog(clen)
 		
 	except Exception as exception:
 		err = str(exception)
-		PLog(err)
+		PLog("get_content_length_err: " + err)
 		clen = ''
 	
 	PLog(clen)
@@ -5493,50 +5515,52 @@ def get_chunks(url, DL_len, fulldestpath):
 #---------------------------
 # Untertitel für Download holen
 # Aufrufer: thread_getfile
+# 
 def get_subtitles(fulldestpath, sub_path):
 	PLog('get_subtitles:')
-	
-	PLog("fulldestpath: " + fulldestpath)
-	PLog("sub_path: " + sub_path)
+	PLog("fulldestpath: " + fulldestpath)	# /videos/Mein_Auto_mein_Haus__viel_Aerger.mp4
+	PLog("sub_path1: " + sub_path)
 	if "|" in sub_path:						# ZDF 2 Links: .sub, .vtt
 		 sub_path = sub_path.split('|')[0]
 	local_path=''
-	sub_path = sub_path_conv(sub_path)		# Untertitel holen + konvertieren
+	sub_path = sub_path_conv(sub_path)		# Untertitel holen + konvertieren -> SUBTITLESTORE
 	if isinstance(sub_path, list):			# Liste für PY3 in sub_path_conv
 		sub_path = sub_path[0]
 	PLog("sub_path2: " + str(sub_path))
 
-	if sub_path.startswith('http'):	# ZDF-Untertitel holen
+	if sub_path.startswith('http'):			# Fehlschlag sub_path_conv?
 		local_path = "%s/%s" % (SUBTITLESTORE, sub_path.split('/')[-1])
 		local_path = os.path.abspath(local_path)
+		PLog("urlretrieve_to_SUBTITLESTORE")
 		try:
-			urlretrieve(sub_path, local_path)
+			urlretrieve(sub_path, local_path)# subtitle -> SUBTITLESTORE
 		except Exception as exception:
 			PLog(str(exception))
 			local_path=''
-	else:
-		local_path = sub_path
-			
+	else:								# Ablage SUBTITLESTORE durch sub_path_conv OK
+		local_path = sub_path			# .kodi/userdata/addon_data/plugin.video.ardundzdf/subtitles/urn:ard:subtitle:c08b92a930123ada	
+	PLog("local_path: " + local_path)
+	PLog(os.path.exists(local_path))
+
 	if 	local_path:						# Name der UT-Datei an Videotitel anpassen
-		suffix=''; ext=''
-		if "." in fulldestpath:
-			suffix =  "." + fulldestpath.split('.')[-1]
-		if "." in local_path:
-			ext =  "." + local_path.split('.')[-1]
-		PLog("local_path: %s, suffix: %s, ext: %s" % (local_path, suffix, ext))
-		
-		utsrc = local_path
-		if suffix and ext:
-			utdest = fulldestpath.replace(suffix, ext)  # Bsp.: .mp4 -> .srt
+		destpath = os.path.dirname(fulldestpath)
+		video_name = os.path.basename(fulldestpath)
+		video_name, ext = os.path.splitext(video_name)	# Mein_Auto_mein_Haus__viel_Aerger
+		sub_name = os.path.basename(local_path)			# urn:ard:subtitle:6087a31638cef420
+		sub_name = "%s_%s" % (video_name, sub_name)		# Mein_Auto_mein_Haus__viel_Aerger_urn:ard:subtitle:6087a31638cef420
+		utdest = os.path.join(destpath, sub_name)		# /videos/Mein_Auto_ .. _Aerger_urn:ard:subtitle:6087a31638cef420
+		PLog("destpath: %s | video_name: %s | sub_name: %s | utdest: %s" % (destpath, video_name, sub_name, utdest))
+
+		if '//' not in local_path:		# keine Share
+			shutil.copy(local_path, utdest)					
+			# os.remove(local_path)						# Bereinigung -> pref_UT_store_days
 		else:
-			utdest = fulldestpath + ext
-		PLog("utdest: " + utdest)
-		if '//' not in utdest:		# keine Share
-			shutil.copy(utsrc, utdest)					
-			os.remove(utsrc)
+			xbmcvfs.copy(local_path, utdest)
+		if os.path.exists(utdest):
+			PLog("copy_to_utdest_OK")					# Android-TV: Datei fehlt trotzdem, Ursache unbek.
 		else:
-			xbmcvfs.copy(utsrc, utdest)	
-	return					
+			PLog("copy_to_utdest_failed")	
+	return utdest				
 
 #---------------------------
 # Download-Routine mittels urlretrieve ähnlich thread_getfile
@@ -5954,7 +5978,7 @@ def VideoTools(httpurl,path,dlpath,txtpath,title,summary,thumb,tagline):
 		MyDialog(msg1, msg2, '')
 		xbmcplugin.endOfDirectory(HANDLE)
 	
-	fsize=''
+	fsize=0
 	if os.path.exists(fulldest_path) == False:	# inzw. gelöscht?
 		msg1 = 'Datei nicht vorhanden:'
 		msg2 = fulldest_path
@@ -6041,6 +6065,7 @@ def VideoTools(httpurl,path,dlpath,txtpath,title,summary,thumb,tagline):
 #---------------------------
 # Downloadverzeichnis leeren (einzeln/komplett)
 # Mitnutzung: Bildershows
+# 20.12.2026 Nutzung glob zum Löschen der Videozusätze (.txt, nfo, ..) 
 def DownloadsDelete(dlpath, single):
 	PLog('DownloadsDelete: ' + dlpath)
 	PLog('single=' + single)
@@ -6058,12 +6083,16 @@ def DownloadsDelete(dlpath, single):
 			else:
 				raise NameError('Ursache siehe Logdatei')
 		else:
-			txturl = os.path.splitext(dlpath)[0]  + '.txt' 
-			if os.path.isfile(dlpath) == True:							
-				os.remove(dlpath)				# Video löschen
-			if os.path.isfile(txturl) == True:							
-				os.remove(txturl)				# Textdatei löschen
-			error_txt = u'Datei gelöscht: ' + dlpath
+			verz = os.path.dirname(dlpath)
+			fname = os.path.basename(dlpath)
+			fname, ext = os.path.splitext(fname)	# o. Ext.
+
+			del_list = glob.glob("%s/%s*" % (verz, fname))
+			PLog("del_list: " + str(del_list))			
+			for path in del_list:
+				if os.path.isfile(path):
+					os.remove(path)
+			error_txt = u'Dateien zu %s gelöscht: ' % fname
 		PLog(error_txt)			 			 	 
 		msg1 = u'Löschen erfolgreich'
 		msg2 = error_txt
@@ -7889,7 +7918,7 @@ def PlayButtonM3u8(li, url_m3u8, thumb, title, descr, tagline='', sub_path='', s
 	PLog('PlayButtonM3u8:'); 
 	PLog(title); PLog(url_m3u8); PLog(thumb); PLog(tagline);
 	
-	li = xbmcgui.ListItem(offscreen=True)								# li kommt hier als String an
+	li = xbmcgui.ListItem(offscreen=True)				# li kommt hier als String an
 	title=unescape(title); title=repl_json_chars(title)
 	
 	tagline	= tagline.replace('||','\n')				# s. tagline in ZDF_get_content
@@ -8593,6 +8622,9 @@ def ZDF_Barrierearm(title):
 # def ZDF_KatNachrichten():
 
 #-----------------------------------------------
+# Aufrufer: ZDF_Kat, ZDF_KatSub, ZDF_KatSeriePre,
+#	ZDF_KatSerie, ZDF_Recommendation, ZDF_Verpasst,
+#	ZDF_AZList, ZDF_Graphql_Livestream, ZDF_getApiStreams
 # Params Webseite für  Graphql-Call holen
 #	coll_id ist contextabhängig  genre-id, collection-id, 
 #	initialSeasonId (idIn)
@@ -8670,17 +8702,30 @@ def ZDF_Graphql_WebDetails(path, mode=""):
 		#	nur für Call von ZDF_getApiStreams relevant
 		ptmdTemplate=""
 		items = blockextract('"ptmdTemplate":"', page, 'vodMediaType')
-		PLog(len(items))
+		PLog("ptmdTemplate_list: %d" % len(items))
+		PLog(items)
 		if len(items) > 0:
-			if len(items) == 1:											# bisher: 0, 1 oder 2
+			if len(items) == 1:											# bisher: 0 - 4 (Doppel möglich)
 				 ptmdTemplate = items[0]
-			elif len(items) == 2:											# erstes: DGS-ptmdTemplate
-				if SETTINGS.getSetting('pref_DGS_ON') == "true":
-					ptmdTemplate = items[0]
-				else:
-					ptmdTemplate = items[1]
-			else:														# z.B. 4 x, Bsp. Film Olivia
-				 ptmdTemplate = items[0]
+			else:
+				# Bedeutung  der ptmdTemplate-Endung /1 bis /7 nicht geklärt, z.B.
+				#	 ..261006_niko3_polarlichter_kfi/3 
+				for i, l in enumerate(items):
+					PLog("enum: %d | %s" % (i,l))
+					if "_trailer_" in l or "_hero_" in l or "_darum_gehts_" in l:
+						if "trailer-" in path_org:						# Trailer: newpath redirected zum Movie möglich
+							ptmdTemplate = l							# mehrere Trailer möglich, hier 1. genutzt
+							break
+					elif "_dgs/" in l and SETTINGS.getSetting('pref_DGS_ON') == "true":	 # DGS-ptmdTemplate
+						ptmdTemplate = l
+						break					
+					elif "-movie-" in newpath:							# eindeutig Movie, Trailer ausschließen
+						if "_trailer_" not in l and "_hero_" not in l and "_darum_gehts_" in l:
+							ptmdTemplate = l
+							break					
+				if not ptmdTemplate:
+					ptmdTemplate = items[-1]							# letzter: Fallback
+						
 		ptmdTemplate = stringextract('"ptmdTemplate":"', '"', ptmdTemplate)
 		PLog("ptmdTemplate_WebDetails: " + ptmdTemplate)				
 		
@@ -8767,7 +8812,7 @@ def ZDF_KatSub(title, path, tabid="", endCursor="", typ=""):
 	PLog("hasNextPage: %s, endCursor: %s" % (hasNextPage, endCursor))
 	
 	li = xbmcgui.ListItem(offscreen=True)
-	li2 = xbmcgui.ListItem(offscreen=True)							# Video-Listitems
+	li2 = xbmcgui.ListItem(offscreen=True)				# Video-Listitems
 	li = home(li, ID='ZDF')								# Home-Button	
 	
 	PLog("add_navi_menu_Kat:")							# Subnavigation 
@@ -8889,15 +8934,15 @@ def ZDF_KatSeriePre(title, path, img):
 		msg1 = "%s:" % title
 		msg2 = "Inhalt nicht (mehr) vorhanden"
 		xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),3000, sound=True)											
-		xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)	
+		xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
+		
+	li = xbmcgui.ListItem(offscreen=True)
+	li = home(li, ID='ZDF')									# Home-Button					
 	
 	if "Dir-folder" in img:
 		img = img_org
 	PLog("DictID: %s | %s | img: %s" % (DictID, page[:80], img))
-	
-	li = xbmcgui.ListItem(offscreen=True)
-	li = home(li, ID='ZDF')									# Home-Button		
-			
+				
 	pos = page.find("vodSeasons")
 	vodSeasons = page[pos:]
 	PLog("vodSeasons: " + vodSeasons[:80])
@@ -8967,8 +9012,8 @@ def ZDF_KatSeriePre(title, path, img):
 			mediatype='video'
 			
 		descr = stringextract('description":"', '"', page)
-		if "$87" in descr or "$90" in descr or "null" in descr:	
-			descr=""										# Müllabfuhr
+		if "null" in descr or descr.startswith(u"$"):		# Müll: "$87", "$90", ..
+			descr=""
 		pos = page.find(ptmdTemplate)						# dahinter 	duration, geo, 	visibleTo,..				
 		visibleTo = stringextract('visibleTo":"', '"', page[pos:])
 		end = time_translate(visibleTo, day_warn=True)
@@ -8999,9 +9044,14 @@ def ZDF_KatSeriePre(title, path, img):
 	addDir(li=li, label=title, action="dirList", dirID="ZDF_Recommendation", fanart=img, 
 		thumb=img, tagline=tag, fparams=fparams)
 	
-	page = stringextract('"extras":', "</script>", page)
-	PLog("extras1: %d | %s " % (len(page), page[:80]))
-	videos = blockextract('canonical":"trailer-', page) 				# wie ZDF_KatSerieExtras
+	#page = stringextract('"extras":', "</script>", page)				# vorerst nur Trailer verwendet
+	#PLog("extras1: %d | %s " % (len(page), page[:80]))
+	extras = blockextract('sharingUrl":"', page, "editorialDate")		# wie ZDF_KatSerieExtras
+	videos=[]
+	for item in extras:
+		if "trailer-" in item:
+			videos.append(item)
+	
 	PLog("videos: %d | %s" % (len(videos), str(videos)[:80]))
 	if len(videos) > 0:
 		title = "Extras"		
@@ -9053,13 +9103,17 @@ def ZDF_KatSerieExtras(title, DictID, img, mode=""):
 	if "Darsteller" in mode:								# Inhaltstext
 		pass
 		
-	videos = blockextract('canonical":"trailer-', page) 	# wie ZDF_KatSeriePre
-	PLog("videos: %d | %s" % (len(videos), str(videos)[:80]))
-	PLog(videos[0][:80])
+	extras = blockextract('sharingUrl":"', page)			# wie ZDF_KatSeriePre, hier ohne Begrenzung
+	PLog("extras3: %d | %s " % (len(page), page[:80]))
+	videos=[]
+	for item in extras:
+		if "trailer-" in item:
+			videos.append(item)
+	PLog("videos3: %d | %s" % (len(videos), str(videos)[:80]))
 	
 	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')									# Home-Button	
-	li2 = xbmcgui.ListItem(offscreen=True)								# Video-Listitems
+	li2 = xbmcgui.ListItem(offscreen=True)					# Video-Listitems
 
 	mediatype=''											# Kennz. Videos im Listing
 	skiplist=[]
@@ -9091,8 +9145,7 @@ def ZDF_KatSerieExtras(title, DictID, img, mode=""):
 			continue
 
 		ptmdTemplate = stringextract('ptmdTemplate":"', '"', item)	# hier nicht genutzt
-		canon_id = stringextract('canonical":"', '"', item)
-		url = base % canon_id
+		url = stringextract('sharingUrl":"', '"', item)
 		img = stringextract('dim1280Xauto":"', '"', item)
 		if not img:
 			img = stringextract('dim768Xauto":"', '"', item)	
@@ -9174,7 +9227,7 @@ def ZDF_KatSerie(title, path, typ, sid, endCursor=""):
 
 	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')										# Home-Button	
-	li2 = xbmcgui.ListItem(offscreen=True)									# Video-Listitems
+	li2 = xbmcgui.ListItem(offscreen=True)						# Video-Listitems
 
 	snodes=[]	
 	base = "https://zdf-prod-futura.zdf.de/mediathekV2/document/%s"
@@ -9380,7 +9433,7 @@ def ZDF_Graphql_get_seasons(json_objs, mehr=""):
 	PLog('ZDF_Graphql_get_seasons:')
 
 	li = xbmcgui.ListItem(offscreen=True)
-	li2 = xbmcgui.ListItem(offscreen=True)							# Video-Listitems
+	li2 = xbmcgui.ListItem(offscreen=True)				# Video-Listitems
 
 	mediatype=''										# Kennz. Videos im Listing
 	if SETTINGS.getSetting('pref_video_direct') == 'true':
@@ -9684,7 +9737,7 @@ def ZDF_getHBBTV_content(items, max_cnt=0, mark=""):
 	PLog('ZDF_getHBBTV_content:')
 	PLog(str(items)[:60])
 
-	li = xbmcgui.ListItem(offscreen=True); li2 = xbmcgui.ListItem(offscreen=True)			# Home-Button Aufr.			
+	li = xbmcgui.ListItem(offscreen=True); li2 = xbmcgui.ListItem(offscreen=True)	# Home-Button Aufr.			
 	mediatype=''												# Kennz. Video für Sofortstart
 	if SETTINGS.getSetting('pref_video_direct') == 'true':
 		mediatype='video'
@@ -10298,14 +10351,14 @@ def ZDF_Search(query=None, title='Search', s_type=None, offset='0'):
 	query = (query.replace('%252B', ' ').replace('+', ' ')) # quotiertes ersetzen
 	
 	li = xbmcgui.ListItem(offscreen=True)
-	home(li, ID="ZDF")						# Home-Button
+	home(li, ID="ZDF")										# Home-Button
 	ZDF_getHBBTV_content(items, max_cnt, mark=query)
 	
-	if (offset + max_cnt) < searchResult:  # max. Anzahl noch nicht erreicht?
+	if (offset + max_cnt) < searchResult: 					# max. Anzahl noch nicht erreicht?
 		next_offset = offset + max_cnt
 		PLog("next_offset: %d, max_cnt: %d, searchResult: %d" % (next_offset, max_cnt, searchResult))
 		query = query_org.replace('+', ' ')
-		li = xbmcgui.ListItem(offscreen=True)							# Kontext-Doppel verhindern	
+		li = xbmcgui.ListItem(offscreen=True)				# Kontext-Doppel verhindern	
 		title = "[B]Mehr[/B] Ergebnisse im ZDF zeigen zu: >[B]%s[/B]<"  % cleanmark(query)
 		tag = u"Ergebnisse ab [B]%d von %d[/B]" % (next_offset+1, searchResult)
 		query_org=py2_encode(query_org); 
@@ -10437,9 +10490,9 @@ def ZDF_Verpasst(title, zdfDate, sfilter="", EPGsender=""):
 		mediatype='video'
 	PLog('mediatype: ' + mediatype); 
 	
-	streamlinks  = get_ZDFstreamlinks()	 + get_ARDstreamlinks()		# 
+	streamlinks  = get_ZDFstreamlinks()	 + get_ARDstreamlinks()	
 	li = xbmcgui.ListItem(offscreen=True)
-	li2 = xbmcgui.ListItem(offscreen=True)										# mediatype='video': eigene Kontextmenüs in addDir	
+	li2 = xbmcgui.ListItem(offscreen=True)							# mediatype='video': eigene Kontextmenüs in addDir	
 							
 	if EPGsender:
 		epg = Dict('load', "ZDF_Verpasst_EPG")	
@@ -10883,7 +10936,7 @@ def ZDF_FlatListEpisodes(sid):
 	
 	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li, ID='ZDF')										# Home-Button			
-	li2 = xbmcgui.ListItem(offscreen=True)									# mediatype='video': eigene Kontextmenüs in addDir							
+	li2 = xbmcgui.ListItem(offscreen=True)						# mediatype='video': eigene Kontextmenüs in addDir							
 	
 	#															# headers wg. häufiger timeouts
 	path = "https://zdf-prod-futura.zdf.de/mediathekV2/document/%s" % sid 
@@ -11182,12 +11235,18 @@ def ZDF_getApiStreams(path, title, gui=True):
 	sharingUrl=""														# s.a. streamApiUrlAndroid
 	if "www.zdf.de" in path:
 		sharingUrl = path
-	if 	"prod-futura" in path:
+	elif "prod-futura" in path:
 		sharingUrl = ZDF_BASE + "/" + path.split("/")[-1]
-	newpath, msg = get_page(sharingUrl, GetOnlyRedirect=True)
+	if "trailer-" in path:												# Trailer: redirected zum Movie verhindern
+		newpath = path
+		sharingUrl=""
+
+	if sharingUrl:
+		newpath, msg = get_page(sharingUrl, GetOnlyRedirect=True)
 	if newpath:	
 		sharingUrl = newpath											# False od. redirect-path
 	canon = sharingUrl.split("/")[-1]									# Bsp.: maithink-x-suessstoffe-100
+	canon = canon.replace(".html", "")									# 
 	PLog("sharingUrl: %s | canon: %s "  % (sharingUrl, canon))			
 
 	#-----------------------------------------------------------------	# ptmdTemplate + Videodaten 
@@ -11205,7 +11264,7 @@ def ZDF_getApiStreams(path, title, gui=True):
 	page=""; obj=""; descr=""; tag=""
 	if not ptmdTemplate:												# Fallback: ptmdTemplate und Streams  									
 		PLog("try_futura_ptmdTemplate")									# Bsp.: zdfchen-compilation)
-		page = get_page(futura_path)											# Tuple-Objekt möglich
+		page = get_page(futura_path)									# Tuple-Objekt möglich
 		PLog(type(page))
 
 		streamApiUrlIOS = stringextract("streamApiUrl", "streamApiUrlAndroid", str(page))
@@ -11216,7 +11275,15 @@ def ZDF_getApiStreams(path, title, gui=True):
 	
 	PLog("get_futura_data:")
 	if not page:														# futura-data i.d.R. ohne ptmdTemplate, 
-		page = get_page(futura_path)									# 	Ausn. s.o.
+		page, msg = get_page(futura_path)								# 	Ausn. s.o.
+		PLog(page[:100]); PLog(msg)
+		if not page:
+			msg1="Api-Datei fehlt!"										# Bsp. ZDF Heute Staffel 2024
+			PLog(msg1)
+			if gui:
+				xbmcgui.Dialog().notification(msg1,"Abbruch",R(ICON_INFO),3000, sound=True)
+			return	
+			
 	PLog(type(page))
 	if "tuple" in str(type(page)):
 		obj = json.loads(page[0])
@@ -11428,14 +11495,15 @@ def ZDF_getApiStreams(path, title, gui=True):
 
 		return HLS_List, MP4_List, HBBTV_List
 
+	Plot  = "%s||||%s" % (tag, summ)
 	if gui:
 		# build_Streamlists_buttons: bei Sofortstart -> PlayVideo_Direct 
-		Plot  = "%s||||%s" % (tag, summ)
 		build_Streamlists_buttons(li,title_org,thumb,geoblock,Plot,sub_path,\
 			HLS_List,MP4_List,HBBTV_List,ID,HOME_ID)
 		xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
 	else:
-		return HLS_List, MP4_List, HBBTV_List		# für get_streams_from_link
+		# get_streams_from_link (Medienlinks), DownloadStaffel 
+		return HLS_List, MP4_List, HBBTV_List, thumb,Plot,sub_path	
 
 #----------------------------------------------
 # erzeugt / aktualsiert strm-Dateien für die komplette Liste 
@@ -12576,10 +12644,9 @@ def router(paramstring):
 			if 'medialink' in params:					# Videolink - externe Übergabe, interne 
 				if len(params) == 1:					#	Übergabe s. SearchARDundZDFnew
 					medialink = params["medialink"][0]
+					PLog("medialink: " + medialink)
 					get_streams_from_link(medialink)
-					PLog("router_exit")
-					# Main()
-					return
+					exit(0)
 
 			if 'content_type' in params:
 				if params['content_type'] == 'video':	# Auswahl im Addon-Menü
@@ -12589,6 +12656,10 @@ def router(paramstring):
 			PLog('router fparams: ' + params['fparams'][0])
 		except Exception as exception:
 			PLog("router_error: " + str(exception))
+			PLog(params)
+			if "'medialink'" in str(params):			# 2. Call durch kodi 
+				PLog("detect_medialink")
+				exit(0)
 			Main()										# Default
 
 		if params['action'][0] == 'dirList':			# Aufruf Directory-Listing
@@ -12622,8 +12693,8 @@ def router(paramstring):
 				except Exception as exception:
 					PLog("func_error_lib: " + str(exception))
 					func = ''
-				if func == '':						# Modul nicht geladen - sollte nicht
-					li = xbmcgui.ListItem(offscreen=True)			# 	vorkommen - s. Addon-Start
+				if func == '':											# Modul nicht geladen - sollte nicht
+					li = xbmcgui.ListItem(offscreen=True)				# 	vorkommen - s. Addon-Start
 					msg1 = "Modul %s fehlt / ist nicht geladen" % dest_modul
 					msg2 = "oder Funktion %s wurde nicht gefunden." % newfunc
 					msg3 = "Alter Eintrag in Merkliste oder Favoriten?"
