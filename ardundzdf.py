@@ -56,9 +56,9 @@ import resources.lib.epgRecord as epgRecord
 # +++++ ARDundZDF - Addon Kodi-Version, migriert von der Plexmediaserver-Version +++++
 
 # VERSION -> addon.xml aktualisieren
-# 	<nr>385</nr>										# Numerierung für Einzelupdate
+# 	<nr>386</nr>										# Numerierung für Einzelupdate
 VERSION = '5.5.7'
-VDATE = '14.12.2026' 
+VDATE = '27.12.2026' 
 
 
 # (c) 2019 by Roland Scholz, rols1@gmx.de
@@ -5266,15 +5266,11 @@ def DownloadExtern(url, title, dest_path, key_detailtxt, sub_path=''):
 #
 def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list='',timemark='',notice=True,sub_path="",dtyp=""):
 	PLog("thread_getfile:")
-	PLog("%s | %s | %s | %s | %s | %s | %s" % (url, fulldestpath, path_url_list, timemark, notice, sub_path, dtyp)); 
+	PLog(url); PLog(fulldestpath); PLog(len(path_url_list)); PLog(timemark); PLog(notice); 
+
 	icon = R('icon-downl-dir.png')
-
-	thread_id = threading.get_ident()
-	msg_thread.put((job_id, "Thread_Start", thread_id))
-	PLog(msg_thread.get())  								# (job_id, "Start", thread_id)
-
 	try:
-		if path_url_list:									# Sammeldownloads (Podcast)
+		if path_url_list:									# Sammeldownloads (Podcast, DownloadStaffel)
 			min_anz = 0
 			if path_url_list[-1].endswith(".mp3"):			# einz. Podcasts durchwinken
 				min_anz = 1
@@ -5290,11 +5286,16 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			for item in path_url_list:
 				cnt=cnt+1
 				msg1 = u"Download aktuell:"
-				msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
+				# Videoformate bei Bedarf erweitern. Bisher (2026) genügt
+				#	webm auch für VP8/Vorbis und VP9/Opus. 
+				if item.endswith(".mp4") or item.endswith(".webm"):
+					msg2 = "Video: %d von %d" % (cnt, len(path_url_list))
+				else:
+					msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
 				xbmcgui.Dialog().notification(msg1,msg2,icon,2000,sound=False)
 				PLog(item)
 				path, url = item.split('|')	
-				# new_url, msg = getRedirect(url)			# für Audiothek erforderlich, s.u.
+				# new_url, msg = getRedirect(url)			 # für Audiothek erforderlich, s.u.
 				new_url = url								# wg. Problem mit Streamerkennung ausgesetzt                                        
 				if new_url == '':							# 30.03.2022 weiter ohne Exception
 					msg1 = "Fehler"
@@ -5326,38 +5327,33 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			if SETTINGS.getSetting('pref_load_subtitles') == 'true':		
 				if sub_path and 'Video' in dtyp:				# Untertitel verfügbar?
 					subget = True
+					subname = os.path.split(sub_path)[1]
 					msg3 = u"%s\nUntertitel werden zusätzlich geladen" % (msg3)					  
+
 			if notice and SETTINGS.getSetting('pref_dl_showinfo') == 'true':
 				ret=MyDialog(msg1, msg2, msg3, ok=False, yes='OK')
 				if ret  == False:
 					return
-
 			if pathtextfile:
-				ret = RSave(pathtextfile, storetxt, withcodec=True)			# Text speichern
-				PLog("store_txt: " + str(ret))			
-
+				RSave(pathtextfile, storetxt, withcodec=True)			# Text speichern
 				if SETTINGS.getSetting('pref_create_nfo') == "true":	# nfo-Datei erzeugen
-					# Debug: erweitern mit .index.html für internen Download
-					if url.endswith('.mp4') or '.mp4' in url or url.endswith('.webm'): 
+					if url.endswith('.mp4') or '.mp4' in url or url.endswith('.webm'):
 						msg = MakeJpegNfo(pathtextfile, storetxt)			# Modul util
 						nfo_msg1 = u"nfo-Datei zum Video:"
 						nfo_msg2 = u"Erzeugung fehlgeschlagen!"
-						if not msg:
+						if msg == True:
 							nfo_msg2 = "erfolgreich erzeugt."
 						PLog("%s | %s" % (nfo_msg1, nfo_msg2))
 						#xbmcgui.Dialog().notification(nfo_msg1,nfo_msg2,icon,2000,sound=False)				
 				
-			if subget:											# Untertitel holen 
-				get_subtitles(fulldestpath, sub_path)			# -> subtitles (ARDundZDF addon_data)
-
-			# Fortschrittsbalken nur mit ermittelter Länge + notice=True möglich :
-			if clen and notice and SETTINGS.getSetting('pref_use_pgbar') == 'true':	# Fortschrittsbalken 
+			# Fortschrittsbalken nur mit ermittelter Länge möglich:
+			if clen and SETTINGS.getSetting('pref_use_pgbar') == 'true':	# mit Fortschrittsbalken 
 				msg = get_chunks(url, clen, fulldestpath)
 				if msg:
 					raise Exception(msg)
 			else:
 				if os.path.exists(DL_CNT):						# Datei dl_cnt
-					with open(DL_CNT,'r+') as f:				# Anz. Downloads aktualisieren -> get_active_dls
+					with open(DL_CNT,'r+') as f:				# Anz. Downloads schreiben -> get_active_dls
 						line = f.read()
 						new_len=clen
 						if line == '' or line.startswith('0|'):	# leer / 0
@@ -5374,18 +5370,15 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 						PLog("line_start_dl: %s" % line)
 				else:
 					with open(DL_CNT,'w') as f:
-						f.write("1|%s" % str(clen))				# Format: 1|123000123			
+						f.write("1|%s" % str(clen))					
 				# new_url, msg = getRedirect(url)				# für Audiothek erforderlich
 				new_url=url										# s.o. Sammeldownloads
 				if new_url == '':
 					raise Exception("Quelle nicht gefunden")
-
-#				url="/tmp2/Austausch/00/Merkel_Macron.mp4"
-#				dest="/tmp2/Austausch/00/Merkel_Macron.bak"
-#				shutil.copy(url,dest)
-				urlretrieve(new_url, fulldestpath)
+				urlretrieve(new_url, fulldestpath)				
 				#xbmc.sleep(1000*30)	# Debug
-#				xbmc.sleep(2000)
+			if subget:											# Untertitel holen 
+				get_subtitles(fulldestpath, sub_path)
 			
 			# time.sleep(10)											# Debug
 			line=''
@@ -5394,7 +5387,7 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			if notice:
 				xbmcgui.Dialog().notification(msg1,msg2,icon,4000)	# Fertig-Info
 				if os.path.exists(DL_CNT):						# Datei dl_cnt
-					with open(DL_CNT,'r+') as f:				# Anz. Downloads verringern -> get_active_dls (epgRecord)
+					with open(DL_CNT,'r+') as f:				# Anz. Downloads verringern -> get_active_dls
 						line = f.read()
 						new_len=clen
 						cnt, old_len = line.split("|")
@@ -5416,25 +5409,17 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 							PLog("Lock_entfernt")
 							if os.path.exists(DL_CHECK):		
 								os.remove(DL_CHECK)						
-							if os.path.exists(DL_CNT):
-								os.remove(DL_CNT)
+			
 				
 	except Exception as exception:
 		PLog("thread_getfile_error:" + str(exception))
+		if os.path.exists(DL_CHECK):							# Abbruchsignal -> 	epgRecord.get_active_dls
+			os.remove(DL_CHECK)						
 		msg1 = 'Download fehlgeschlagen'
 		msg2 = 'Fehler: %s' % str(exception)		
 		if notice:
 			MyDialog(msg1, msg2, '')
-		
-	msg_thread.put((job_id, "Thread_End", thread_id))		
-	PLog(msg_thread.get())  									# (job_id, "Thread_End", thread_id)
-#	thread.join()           									# wartet auf das tatsächliche Thread-Ende
 
-	if os.path.exists(DL_CHECK):		
-		os.remove(DL_CHECK)						
-	if os.path.exists(DL_CNT):
-		os.remove(DL_CNT)		
-	
 	return
 
 #---------------------------
