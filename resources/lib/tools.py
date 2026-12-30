@@ -7,13 +7,18 @@
 #		Filterliste, Suchwortliste
  
 ################################################################################
-# 	<nr>32</nr>								# Numerierung für Einzelupdate
-#	Stand: 14.12.2026
+# 	<nr>33</nr>								# Numerierung für Einzelupdate
+#	Stand: 30.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "datetime", "time",
+	"resources.lib.util", "resources.lib.EPG" ]
+	
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
@@ -36,10 +41,16 @@ elif PYTHON3:
 
 # Standard:
 import time, datetime
+from threading import Thread	
 
 # Addonmodule:
 # zusätzl. Importe in DownloadStaffel wg.Import-Error
-from resources.lib.util import *
+from resources.lib.util import (
+	ADDON_DATA, Dict, FANART, HANDLE, MyDialog, NAME, PLog, R, RLoad, RSave,
+	USERDATA, addDir, blockextract, cleanhtml, getRedirect, get_dir_size,
+	get_items_from_list, get_list_indices, get_page, home, humanbytes, json,
+	make_filenames, re, seconds_translate, stringextract, textviewer,
+	transl_json, unescape, up_low, MakeDetailText )
 import resources.lib.EPG as EPG
 
 
@@ -572,7 +583,7 @@ def get_foruminfo():
 	PLog("dt: " + dt)
 	
 	items = stringextract(u"Probleme, Fixes:", u"####", page)	# Update-Infos
-	items = blockextract(u'<li>', items, "</li>")
+	items = blockextract(u'<li>', items, u"</li>")
 	PLog(len(items))
 	
 	if len(items) == 0:
@@ -598,23 +609,27 @@ def refresh_epg():
 	return
 
 #----------------------------------------------------------------
-# Aufruf: ZDF_KatSerie, 
+# Aufruf: ZDF_KatSerie, ARD_KatSeriePre
 # Multiple-Dowload für Videos einer Staffel DictID -> downl_list
 # Mitnutzung Podcontent.DownloadStart für Übergabe der Url-Liste
 #	(Format wie Podcontent.DownloadMultiple).
-# Vorerst tag und descr. in downl_list (DictID) nicht genutzt.
+# DictID -> downl_list (ARD nur Titel + Api-Url, ZDF mit tag + descr)
+# Zusätze: Ermittlung thumb, Plot (tag+descr) und sub_path in 
+#	den Streamlisten 
 # 
 #
 def DownloadStaffel (title, DictID):
 	PLog('DownloadStaffel: %s | %s' % (DictID, title))
 	title_org=title
-	from ardundzdf import ZDF_getApiStreams					# Import hier vermeidet Error "partially initialized module"
+	# Import hier vermeidet Error "partially initialized module"
+	from ardundzdf import ZDF_getApiStreams, thread_getfile					
 	from resources.lib.ARDnew import ARDStartSingle
 	import resources.lib.Podcontent as Podcontent
 	
 	downl_list = Dict("load", DictID)
 	myqual = SETTINGS.getSetting('pref_direct_quality')		# aktuelle Videoqualität
-	PLog(downl_list); PLog(myqual)
+	PLog("downl_list_len: %d" % len(downl_list))
+	PLog("downl_list: " + str(downl_list)); PLog(myqual)
 	
 	dest_path = SETTINGS.getSetting('pref_download_path')	# Setting Downloadverzeichnis prüfen	
 	if os.path.isdir(dest_path)	== False:					
@@ -653,8 +668,7 @@ def DownloadStaffel (title, DictID):
 
 	# -----------------------------------------------------		# 1. Streams holen + Abgleich mit Setting
 	PLog("search_wished_streams:")
-	new_downl_list = []; cnt=1
-								
+	new_MP4_List = []; cnt=1						
 	for item in downl_list:
 		mywidth = myqual.split("x")[0]
 		PLog("mywidth: " + mywidth)
@@ -662,69 +676,110 @@ def DownloadStaffel (title, DictID):
 		msg2 = u"suche %d. %ser Stream ..." % (cnt, mywidth)
 		xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),2000,sound=False)
 		cnt=cnt+1
-													
-		title, tag, descr, path = item.split("#")
-		if "prod-futura" in path:								# ZDF futura-Api
-			# gui=False: ohne build_Streamlists_buttons (-> PlayVideo_Direct
-			#	bei Sofortstart)
-			HLS_List, MP4_List, HBBTV_List = ZDF_getApiStreams(path, title, gui=False)
-		elif DictID.startswith("ARD"):							# ARD-Api
-			HLS_List, MP4_List, HBBTV_List = ARDStartSingle(path, title, gui=False)	# FSK 16: leer möglich
-		else:
+					
+		try:								
+			MP4_List=[]
+			if "prod-futura" in item:								# ZDF futura-Api
+				# gui=False: ohne build_Streamlists_buttons (-> PlayVideo_Direct
+				#	bei Sofortstart)
+				PLog(item)
+				title, tag, descr, path = item.split("#")			# tag, descr ersetzt durch Plot
+				HLS_List, MP4_List, HBBTV_List,thumb,Plot,sub_path = ZDF_getApiStreams(path, title, gui=False)
+			elif DictID.startswith("ARD"):							# ARD-Api
+				title, path = item.split("#")						
+				HLS_List,MP4_List,HBBTV_List,thumb,Plot,sub_path = ARDStartSingle(path, title, gui=False)
+			else:
+				continue
+		except Exception as exception:
+			PLog("get_streams_error: " + str(exception))
+			MP4_List=[]
 			continue
 		
-		# Sortierung nach width: ** Auflösung 960x540 **
-		MP4_List = sorted(MP4_List,key=lambda x: int(re.search(r'sung (\d+)x', x).group(1)))
-		PLog("sorted: " + str(MP4_List))
-
-		if len(MP4_List) > 0:
+		PLog("MP4_List_len: %d" % len(MP4_List))
+		if len(MP4_List) > 0:										# Abgleich
+			# Sortierung nach width: ** Auflösung 960x540 **
+			MP4_List = sorted(MP4_List,key=lambda x: int(re.search(r'sung (\d+)x', x).group(1)))
+			PLog("sorted: " + str(MP4_List[0]))
 			stream = MP4_List[-1]								# Default: Element mit kleinster Auflösung	
 			for line in MP4_List:
+				# Bsp. line:
+				# MP4, [B]TV-Ton deu[/B] | veryhigh ** Auflösung 960x540 ** Politik | frontal |S01E01 | Schüsse in der Nacht
 				width = re.search(r'sung (\d+)x', line).group(1)
 				PLog("mywidth: %s, width: %s" % (mywidth, width))
 				if int(width) >= int(mywidth):
-					stream = item								# kompl.: Titel, tag, descr, Stream
-					break		
-			# PLog("Stream: %s | " + line)
-			new_downl_list.append(line)							# bei Bedarf tag + descr. anhängen
-				
-	# -----------------------------------------------------		# 2. Übergabe zum Download
-	# Nutzung Podcast-Funktionen: DownloadStart, DownloadMultiple teilw.
+					break
+
+			addline = "%s#%s#%s#%s" % (line, Plot, thumb, sub_path)	# Plot enthält Newlines
+			new_MP4_List.append(addline)
+	
+	# -----------------------------------------------------		# 2. Download-Liste für thread_getfile erstellen
 	# Dateiname hier immer Videotitel, unabhängig vom Setting pref_generate_filenames
-	PLog("new_downl_list: " + str(new_downl_list))
+	#PLog(new_MP4_List)		# Debug
+	PLog("new_MP4_List_len: %d" % len(new_MP4_List))
+	if len(new_MP4_List) > 0:
+		PLog("new_MP4_List0: " + str(new_MP4_List[0]))
 	missing_pat=False
-	path_url_list = []											# für int. Download
-	for item in new_downl_list:
-		meta, url = item.split("#")
+	new_url_list = []; i=0										# für int. Download
+	for item in new_MP4_List:
+		meta, url, Plot, thumb, sub_path  = item.split("#")
 		# Bsp. meta:
 		# meta: MP4, [B]TV-Ton deu[/B] | veryhigh ** Auflösung 960x540 ** Politik | frontal |S01E01 | Schüsse in der Nacht
  		#		MP4: [B]Normal, SD 360p, 16:9, audio: standard/deu[/B] ** Auflösung 640x360 ** S01E31 | Bei Einbruch Mord – Nord bei Nordwest 	
 
 		title = meta.split("**")[-1]
-		if not check_pattern(title):							# holt Staffel-Folgen-Muster
+		if not check_pattern(title):							# prüft Staffel-Folgen-Muster
 			missing_pat = True
 
-		dfname = make_filenames(py2_encode(title.strip()))	+ '.mp4'			
+		dfname = make_filenames(py2_encode(title.strip()))	+ '.mp4'
+		quality =stringextract("** ", " **", item)				# Bsp.: Auflösung 960x540		
 		
 		# Format path_url_list wie Podcontent.DownloadMultiple
 		# path_url_list: Zieldatei_kompletter_Pfad|Podcast, Zieldatei_kompletter_Pfad|Podcast ..
-		fullpath = os.path.join(dest_path, dfname)
-		fullpath = os.path.abspath(fullpath)		# os-spezischer Pfad
-		path_url_list.append('%s|%s' % (fullpath, url))		
+		fulldestpath = os.path.join(dest_path, dfname)			# Zielpfad Video
+		fulldestpath = os.path.abspath(fulldestpath)			# os-spezischer Pfad
+		detailtxt = MakeDetailText(title=title,thumb=thumb,quality=quality,
+			summary=Plot,tagline="",url=url)					# Infotext für Addon-, storetxt für Kodi-Wiedergabe
+		storetxt = 'Details zum Video ' +  dfname + ':\r\n\r\n' + detailtxt		# thread_getfile -> MakeJpegNfo
+		pathtextfile = fulldestpath.replace(".mp4", ".txt")		# thread_getfile speichert	
+		textfile = title.strip() + ".txt"						# entfällt für Dialog
+		line = '%s#%s#%s#%s#%s#%s' % (textfile,pathtextfile,storetxt,url,fulldestpath,sub_path)
+		new_url_list.append(line)
 	
-	PLog("path_url_list: " + str(path_url_list))
+	# -----------------------------------------------------		# 3. Übergabe zum Download
+	#PLog("new_url_list: " + str(new_url_list))	# Debug
+	PLog("new_url_list_len: %d" % len(new_url_list))
+	if len(new_url_list) > 0:
+		PLog("new_url_list0: " + str(new_url_list[0]))
 	PLog(missing_pat)
-	if len(path_url_list) > 0:			
+	if len(new_url_list) > 0:			
 		if missing_pat:	
 			msg1 = u"Hinweis zur Download-Liste:"
 			msg2 = u"Es fehlen Staffel-Folgen-Muster im Titel und damit im Dateinamen!"
 			PLog("%s | %s" % (msg1, msg2))
 			# Notification zu stark nachlaufend:
 			#xbmcgui.Dialog().notification(msg1,msg2,R(ICON_INFO),3000, sound=True)
-			MyDialog(msg1, msg2, '')						
-		Podcontent.DownloadStart(path_url_list)					# Start-Dialog dort	
-		xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)
-		# return												# return: Download blockiert Addon	
+			MyDialog(msg1, msg2, '')
+
+		msg1 = 'Starte Download im Hintergrund'					# Start Download	
+		msg2 = 'Anzahl der Videos: %s' % len(new_url_list)
+		msg3 = 'Ablage: ' + SETTINGS.getSetting('pref_download_path')
+		ret=MyDialog(msg1, msg2, msg3, ok=False, yes='OK')
+		if ret  == False:
+			xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)		# return blockt hier bis Thread-Ende, wie DownloadExtern
+			return													# ohne return setzt Kodi hier fort
+
+		for item in new_url_list:
+			textfile,pathtextfile,storetxt,url,fulldestpath,sub_path = item.split("#")
+			#url="http://localhost/index.html"	# Debug: interner Download, s.a. thread_getfile
+			# Anzeige laufender Downloads: Setting pref_dl_cnt -> epgRecord, Auslöser thread_getfile
+			# args=(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list,timemark,notice,sub_path,dtyp)
+			path_url_list=""; timemark=""; notice=False; dtyp = "Video"	# Debug: notice=True 
+			bg_thread = Thread(target=thread_getfile, args=(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list,timemark,notice,sub_path,dtyp))
+			bg_thread.start()
+					
+			xbmc.sleep(500)									# Pause 0,5 sec
+
+		xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=True)		# return blockt hier bis Thread-Ende, wie DownloadExtern
 
 	else:
 		msg1 = u"Download-Liste leer!"
@@ -895,8 +950,8 @@ def Context(title, path, img, mode):
 				PLog("action_Context: " + unquote(action))
 				action=quote(action)
 				xbmc.executebuiltin('RunAddon(%s, %s)'  % (ADDON_ID, action))
-				exit()		
-		
+				exit()
+
 	# -----------------------------------					# Fehlschlag
 	icon = R(ICON_INFO)
 	PLog(msg2)

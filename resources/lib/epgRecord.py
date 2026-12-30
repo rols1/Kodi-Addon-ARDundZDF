@@ -7,8 +7,8 @@
 #
 ####################################################################################################
 #	01.07.2020 Start
-# 	<nr>3</nr>								# Numerierung für Einzelupdate
-#	Stand: 16.08.2024
+# 	<nr>4</nr>								# Numerierung für Einzelupdate
+#	Stand: 30.12.2026
 
 # Python3-Kompatibilität:
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
@@ -863,6 +863,11 @@ def get_active_dls():
 	if os.path.exists(DL_CNT):
 		os.remove(DL_CNT)						# Zähler dl_cnt entfernen
 		PLog("dl_cnt_entfernt")
+
+	msg1 = "Download beendet"
+	msg2 = u"Zähler entfernt"
+	PLog("get_active_dls_update: %s | %s" % (msg1,msg2))
+	xbmcgui.Dialog().notification(msg1,msg2,icon,2000)
 	
 	return
 #--------------------------	

@@ -56,9 +56,9 @@ import resources.lib.epgRecord as epgRecord
 # +++++ ARDundZDF - Addon Kodi-Version, migriert von der Plexmediaserver-Version +++++
 
 # VERSION -> addon.xml aktualisieren
-# 	<nr>386</nr>										# Numerierung für Einzelupdate
+# 	<nr>387</nr>										# Numerierung für Einzelupdate
 VERSION = '5.5.7'
-VDATE = '27.12.2026' 
+VDATE = '30.12.2026' 
 
 
 # (c) 2019 by Roland Scholz, rols1@gmx.de
@@ -1648,8 +1648,11 @@ def Audio_get_homescreen(title, page='', cluster_id='', path="", cluster_path=""
 			objs = page
 		else:
 			objs = json.loads(page)
+		PLog(str(objs)[:80])
+
 		items = objs["pageProps"]["initialData"]["widgets"]
-		cluster_path = objs["pageProps"]["initialData"]["canonicalWebURL"]
+		initialData = objs.get("pageProps", {}).get("initialData", {})
+		cluster_path = initialData.get("canonicalWebURL") or initialData.get("url")
 		cluster_path = ARD_AUDIO_BASE + cluster_path
 		PLog("items: %d | cluster_path: %s" % (len(items), cluster_path))
 		
@@ -1953,11 +1956,12 @@ def AudioGraphql(assetId, title, thumb, Plot=''):
 	return
 
 #----------------------------------------------------------------
-# extrahiert Einzelbeiträge einer Sendung
+# extrahiert Einzelbeiträge einer Sendung oder Sammlung, auch rekursiv
 # Aufrufer: AudioSenderPrograms, Audio_get_cluster, AudioSearch_cluster,
 #	Audio_get_sendung (Step2, "/sendung/" in mp3_url)
 # Redirect api-url zu web-url möglich.
 # neu ab 26.03.2026
+# 30.12.2026 Auspacken der einz. teaser bei nur 1 Widget (pageProps-Sammlung)
 #
 def Audio_get_sendung(url, title, page=''):	
 	PLog('Audio_get_sendung: %s | %s' % (title, url))
@@ -2003,7 +2007,9 @@ def Audio_get_sendung(url, title, page=''):
 				wtitle = data["title"]
 				wsumm = data["seo"]["seoDescription"]
 				widgets = data["widgets"]
-				nodes = widgets[0]["teasers"]						# z.B. Kinder-Hörspiele, nur 1 widget
+				nodes = widgets
+				if len(nodes) == 1:									# bei nur 1 Widget enthaltene
+					nodes = widgets[0]["teasers"]					# 	Teaser hier auspacken
 				wimage = data["seo"]["ogImage"]
 				wimg_alt = wimage["alt"]			
 				wimg = wimage["templateURL"]
@@ -2031,9 +2037,10 @@ def Audio_get_sendung(url, title, page=''):
 	cnt=0; dl_cnt=0; downl_list=[]; skip_list=[]
 	for obj in nodes:		
 		mp3_url=''; web_url=''
-		# Audio_get_cluster_items nicht geeignet
+		# Audio_get_cluster_items nicht geeignet, tid: teaser-ID für API-Url
 		s=my_jsondump(obj)
-		mp3_url, web_url, attr, img, img_alt, dur, title, summ, source, sender, pubDate = Audio_get_items_single(s)	
+		mp3_url, web_url, attr, img, img_alt, dur, title, summ, source, sender, pubDate, tid =\
+			Audio_get_items_single(s)	
 		if img.endswith("folder.png"):
 			img = wimg	
 		if not mp3_url:
@@ -2045,22 +2052,37 @@ def Audio_get_sendung(url, title, page=''):
 		summ_par = summ_par.replace("\n","||")
 		
 		PLog('5Satz:');
-		PLog(title); PLog(tag); PLog(summ[:80]); PLog(mp3_url);
+		PLog(title); PLog(tid); PLog(tag); PLog(summ[:80]); PLog(mp3_url);
 		title=py2_encode(title); mp3_url=py2_encode(mp3_url);
 		img=py2_encode(img); summ_par=py2_encode(summ_par);	
 		
 		if "/sendung/" in mp3_url:										# noch Sendung?
 			PLog("sendung_in_mp3_url")
-			
-			pid = mp3_url.split("/")[-2]								# "../urn:ard:show:ccd5ed68c3a26c7d/"
-			href = ARD_AUDIO_BASE_API + "/programsets/%s/%s" % (pid, ARD_AUDIO_HREF_ADD)
-			href=py2_encode(href);			
-			
+			href = ARD_AUDIO_BASE_API + "/editorialCollections/%s/%s" % (tid, ARD_AUDIO_HREF_ADD)
+			href=py2_encode(href);						
 			tag =  "[B]Sendung | Folgeseiten[/B]"
 			fparams="&fparams={'url': '%s', 'title': '%s'}" % (quote(href), quote(title))
-			addDir(li=li, label=title, action="dirList", dirID="Audio_get_sendung", \
+			addDir(li=li, label=title, action="dirList", dirID="AudioSearch_cluster", \
 				fanart=img, thumb=img, fparams=fparams, tagline=tag, summary=summ)
+		
+		if "/sammlung/" in mp3_url:
+			PLog("sammlung_in_mp3_url")
+			tag =  "[B]Sammlung | Folgeseiten[/B]"
+			fparams="&fparams={'url': '%s', 'title': '%s'}" % (quote(mp3_url), quote(title))
+			addDir(li=li, label=title, action="dirList", dirID="Audio_get_sendung", \
+				fanart=img, thumb=img, fparams=fparams, tagline=tag, summary=summ)		
+
+		elif  "/rubrik/" in mp3_url:									# oder Rubrik?
+			PLog("rubrik_in_mp3_url")
+			title=py2_encode(title); mp3_url=py2_encode(mp3_url);
+			cluster_id=""; tag = "Rubrik | Folgeseiten"
+			fparams="&fparams={'title': '%s', 'cluster_id': '%s', 'cluster_path': '%s'}" %\
+				(quote(title), cluster_id, quote(mp3_url))		
+			addDir(li=li, label=title, action="dirList", dirID="Audio_get_homescreen",
+				fanart=R(ICON_MAIN_AUDIO), thumb=img, tagline=tag, fparams=fparams)			
+			
 		else:															# Abspielen
+			PLog("real_mp3_url")
 			downl_list.append("%s#%s" % (title, mp3_url))
 			fparams="&fparams={'url': '%s', 'title': '%s', 'thumb': '%s', 'Plot': '%s', 'ID': ''}" % (quote(mp3_url), 
 				quote(title), quote(img), quote_plus(summ_par))
@@ -2196,27 +2218,30 @@ def Audio_get_cluster_items(item):
 def Audio_get_img(item):
 	PLog("Audio_get_img:")
 	
-	node=[]; img_alt=""; img=""
-	if "image" in item:								# direkt
+	node=[]; img_alt=""; img=""; image=""
+	if "image" in item or "squareImage" in item:	# direkt
 		node = item
 	elif "teasers" in item:							# img für Cluster 
 		node = item["teasers"][0]
 	elif "node" in item:							# img für Cluster (Suche)
 			node = item["node"][0]
+
 	if node:
 		if "image" in node:
 			image = node["image"]
+		if "squareImage" in node:
+			image = node["squareImage"]
 	
-			if "templateURL" in image:	
-				img = image["templateURL"]
-			else:
-				if "url" in image:
-					img = image["url"]
-			
-			if "alt" in image:
-				img_alt = image["alt"]
-			if "description" in image:
-				img_alt = image["description"]				
+		if "templateURL" in image:	
+			img = image["templateURL"]
+		else:
+			if "url" in image:
+				img = image["url"]
+		
+		if "alt" in image:
+			img_alt = image["alt"]
+		if "description" in image:
+			img_alt = image["description"]				
 	
 	if img:		
 		img = img.replace('{width}', '640')
@@ -2726,7 +2751,7 @@ def Audio_get_items_single(item, ID=''):
 	item = item.replace('\\"', '*')
 		
 	mp3_url=''; web_url=''; attr=''; img=''; img_alt=""; dur='';
-	title=''; summ=''; source=''; sender=''; pubDate='';
+	title=''; summ=''; source=''; sender=''; pubDate=''; tid=""
 	
 	mp3_url = stringextract('"downloadUrl":"', '"', item)			# api-Seiten ev. ohne mp3_url
 	if 	mp3_url == '':
@@ -2752,6 +2777,10 @@ def Audio_get_items_single(item, ID=''):
 			web_url = href
 		if web_url == ARD_AUDIO_BASE:								# falls path leer
 			web_url=""	
+
+	tid =  stringextract('"id":"', '"', item)						# teaser-id "urn:ard: ... d2da0e88b0e0"
+	if "/sammlung/" in web_url or "/sammlung/" in mp3_url:
+		tid =  stringextract('"pageId":"', '"', item)				# Typ Sammlung
 
 	attr = stringextract('"attribution":"', '"', item)				# Sender, CR usw.
 	if attr:
@@ -2788,15 +2817,17 @@ def Audio_get_items_single(item, ID=''):
 		pubDate = stringextract('"publicationDate":"', '"', item)	# 20220120
 	if pubDate == '':
 		pubDate = stringextract('"publishDate":"', '"', item)		# 2021-05-26T09:26:44+02:00
+	if pubDate == '':
+		pubDate = stringextract('"firstPublicationDate":"', '"', item)	# 2026-12-21T23:01:00Z
 	if pubDate:
-		if len(pubDate) == 25:
+		if len(pubDate) == 20 or len(pubDate) == 25:
 			pubDate = "[B]%s.%s.%s, %s:%s[/B]" % (pubDate[8:10],pubDate[5:7],pubDate[0:4],pubDate[11:13],pubDate[14:16])
 		if len(pubDate) == 8:			
 			pubDate = "[B]%s.%s.%s[/B]" % (pubDate[6:8], pubDate[4:6], pubDate[0:4])
 	
 	PLog("mp3_url: %s, web_url: %s, attr: %s, img: %s, img_alt: %s, dur: %s" % (mp3_url, web_url, attr, img, img_alt, dur))
-	PLog("title: %s, summ: %s, source: %s, sender: %s, pubDate: %s" % (title, summ, source, sender, pubDate))
-	return mp3_url, web_url, attr, img, img_alt, dur, title, summ, source, sender, pubDate
+	PLog("title: %s, summ: %s, source: %s, sender: %s, pubDate: %s, tid: %s" % (title, summ, source, sender, pubDate, tid))
+	return mp3_url, web_url, attr, img, img_alt, dur, title, summ, source, sender, pubDate, tid
 							
 #----------------------------------------------------------------
 # 26.03.2026 Nutzung des neuen Graphql-Call: liste paarweise Episoden /
@@ -2821,20 +2852,37 @@ def AudioSearch(title, query='', offset=""):
 	path = "%s/suche/%s/" % (ARD_AUDIO_BASE, query)
 	page, msg = get_page(path, do_safe=False)						# nach quote ohne do_safe
 	page = Audio_get_webslice(page, mode="json")
-					
-	Categories=""; Collections=""; programSets=""; Episoden=""
+	
 	img = R(ICON_DIR_FOLDER)
+	totalCats=0; totalColls=0; totalPsets=0; total_items=0
+	editorialCategories=[]; editorialCollections=[];
+	programSets=[]; items=[]
+	
 	try:
 		page = json.loads(page)
 		cluster = page["pageProps"]["initialData"]["data"]["search"]
 		PLog(str(cluster)[:100])
-		editorialCategories = cluster["editorialCategories"]["nodes"]
-		total_editorialCategories = cluster["editorialCategories"]["totalCount"]
-		editorialCollections = cluster["editorialCollections"]["nodes"]
-		total_editorialCollections = cluster["editorialCollections"]["totalCount"]
-		programSets = cluster["programSets"]["nodes"]
-		total_programSets = cluster["programSets"]["totalCount"]
-		items = cluster["items"]["nodes"]
+
+		editorialCategories = cluster.get("editorialCategories")
+		if editorialCategories is None:
+			PLog("editorialCategories: null")
+		else:
+			editorialCategories = editorialCategories.get("nodes")
+			totalCats = len(editorialCategories)
+		editorialCollections = cluster.get("editorialCollections")
+		if editorialCollections is None:
+			PLog("editorialCollections: null")
+		else:
+			editorialCollections = editorialCollections.get("nodes")
+			totalColls = len(editorialCollections)
+		programSets  = cluster.get("programSets")
+		if programSets is None:
+			PLog("programSets: null")
+		else:
+			programSets = cluster["programSets"]["nodes"]
+			totalPsets = len(programSets)
+
+		items = cluster["items"]["nodes"]						# null hier nicht zu erwarten
 		total_items = cluster["items"]["totalCount"]
 	except Exception as exception:
 		page=""
@@ -2846,6 +2894,9 @@ def AudioSearch(title, query='', offset=""):
 		msg2 = query_org	
 		xbmcgui.Dialog().notification(msg1,msg2,icon,3000)
 		return
+		
+	PLog("totalCats: %d, totalColls: %d, totalPsets: %d, items: %d" % \
+		(totalCats, totalColls, totalPsets, total_items))
 
 	li = xbmcgui.ListItem(offscreen=True)
 	li = home(li,ID='ARD Sounds')								# Home-Button
@@ -2854,25 +2905,29 @@ def AudioSearch(title, query='', offset=""):
 	
 	t="Folgeseiten"
 	query_org=py2_encode(query_org)
-	if len(editorialCategories) > 0:
+	PLog("mark0")
+	if totalCats > 0:
 		label = "%s | [B]Rubriken[/B] " % query_org				# bisher nicht gesehen
-		tag = "%s | %d %s" % (t, total_editorialCollections, "Rubriken")
+		tag = "%s | %d %s" % (t, totalCats, "Rubriken")
 		fparams="&fparams={'title': 'Rubriken', 'cluster': 'editorialCategories', 'query': '%s'}" % quote(query_org)
 		addDir(li=li, label=label, action="dirList", dirID="AudioSearch_cluster", \
 			fanart=img, thumb=img, fparams=fparams, tagline=tag)
-	if len(editorialCollections) > 0:
+	PLog("mark1")
+	if totalColls > 0:
 		label = "%s | [B]Sammlungen[/B]" % query_org
-		tag = "%s | %d %s" % (t, total_editorialCollections, "Sammlungen")
+		tag = "%s | %d %s" % (t, totalColls, "Sammlungen")
 		fparams="&fparams={'title': 'Sammlungen', 'cluster': 'editorialCollections', 'query': '%s'}" % quote(query_org)
 		addDir(li=li, label=label, action="dirList", dirID="AudioSearch_cluster", \
 			fanart=img, thumb=img, fparams=fparams, tagline=tag)
-	if len(programSets) > 0:
+	PLog("mark2")
+	if totalPsets > 0:
 		label = "%s | [B]Sendungen[/B]" % query_org
-		tag = "%s | %d %s" % (t, total_programSets, "Sendungen")
+		tag = "%s | %d %s" % (t, totalPsets, "Sendungen")
 		fparams="&fparams={'title': 'Sendungen', 'cluster': 'programSets', 'query': '%s'}" % quote(query_org)
 		addDir(li=li, label=label, action="dirList", dirID="AudioSearch_cluster", \
 			fanart=img, thumb=img, fparams=fparams, tagline=tag)
-	if len(items) > 0:
+	PLog("mark3")
+	if total_items > 0:
 		label = "%s | [B]Episoden[/B]" % query_org
 		tag = "%s | %d %s" % (t, total_items, "Episoden")
 		fparams="&fparams={'title': 'Episoden', 'cluster': 'items', 'query': '%s'}" % quote(query_org)
@@ -2928,7 +2983,8 @@ def AudioSearch_cluster(title, cluster, query, offset=""):
 	for node in nodes:
 		# my_jsondump: Anpassung für string-Auswertung, einschl. utf-8-Kodierung für Python <= 2.7
 		s=my_jsondump(node)
-		mp3_url, web_url, attr, img, img_alt, dur, title, summ, source, sender, pubDate = Audio_get_items_single(s)
+		mp3_url, web_url, attr, img, img_alt, dur, title, summ, source, sender, pubDate, tid =\
+			Audio_get_items_single(s)
 
 		stitle = stringextract('av_show":"', '"', s)				# Sendungstitel
 
@@ -5266,11 +5322,16 @@ def DownloadExtern(url, title, dest_path, key_detailtxt, sub_path=''):
 #
 def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list='',timemark='',notice=True,sub_path="",dtyp=""):
 	PLog("thread_getfile:")
-	PLog(url); PLog(fulldestpath); PLog(len(path_url_list)); PLog(timemark); PLog(notice); 
-
+	PLog("%s | %s | %s | %s | %s" % (url, fulldestpath, path_url_list, timemark, sub_path)); 
+	PLog("pathtextfile: %s | notice: %s |  dtyp: %s" % (pathtextfile, str(notice), dtyp))
 	icon = R('icon-downl-dir.png')
+
+	thread_id = threading.get_ident()
+	msg_thread.put((job_id, "Thread_Start", thread_id))
+	PLog(msg_thread.get())  								# (job_id, "Start", thread_id)
+
 	try:
-		if path_url_list:									# Sammeldownloads (Podcast, DownloadStaffel)
+		if path_url_list:									# Sammeldownloads (Podcast)
 			min_anz = 0
 			if path_url_list[-1].endswith(".mp3"):			# einz. Podcasts durchwinken
 				min_anz = 1
@@ -5286,16 +5347,11 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			for item in path_url_list:
 				cnt=cnt+1
 				msg1 = u"Download aktuell:"
-				# Videoformate bei Bedarf erweitern. Bisher (2026) genügt
-				#	webm auch für VP8/Vorbis und VP9/Opus. 
-				if item.endswith(".mp4") or item.endswith(".webm"):
-					msg2 = "Video: %d von %d" % (cnt, len(path_url_list))
-				else:
-					msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
+				msg2 = "Podcast: %d von %d" % (cnt, len(path_url_list))
 				xbmcgui.Dialog().notification(msg1,msg2,icon,2000,sound=False)
 				PLog(item)
 				path, url = item.split('|')	
-				# new_url, msg = getRedirect(url)			 # für Audiothek erforderlich, s.u.
+				# new_url, msg = getRedirect(url)			# für Audiothek erforderlich, s.u.
 				new_url = url								# wg. Problem mit Streamerkennung ausgesetzt                                        
 				if new_url == '':							# 30.03.2022 weiter ohne Exception
 					msg1 = "Fehler"
@@ -5327,33 +5383,38 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 			if SETTINGS.getSetting('pref_load_subtitles') == 'true':		
 				if sub_path and 'Video' in dtyp:				# Untertitel verfügbar?
 					subget = True
-					subname = os.path.split(sub_path)[1]
 					msg3 = u"%s\nUntertitel werden zusätzlich geladen" % (msg3)					  
-
 			if notice and SETTINGS.getSetting('pref_dl_showinfo') == 'true':
 				ret=MyDialog(msg1, msg2, msg3, ok=False, yes='OK')
 				if ret  == False:
 					return
+
 			if pathtextfile:
-				RSave(pathtextfile, storetxt, withcodec=True)			# Text speichern
+				ret = RSave(pathtextfile, storetxt, withcodec=True)			# Text speichern
+				PLog("store_txt: " + str(ret))			
+
 				if SETTINGS.getSetting('pref_create_nfo') == "true":	# nfo-Datei erzeugen
-					if url.endswith('.mp4') or '.mp4' in url or url.endswith('.webm'):
+					# Debug: erweitern mit .index.html für internen Download
+					if url.endswith('.mp4') or '.mp4' in url or url.endswith('.webm'): 
 						msg = MakeJpegNfo(pathtextfile, storetxt)			# Modul util
 						nfo_msg1 = u"nfo-Datei zum Video:"
 						nfo_msg2 = u"Erzeugung fehlgeschlagen!"
-						if msg == True:
+						if not msg:
 							nfo_msg2 = "erfolgreich erzeugt."
 						PLog("%s | %s" % (nfo_msg1, nfo_msg2))
 						#xbmcgui.Dialog().notification(nfo_msg1,nfo_msg2,icon,2000,sound=False)				
 				
-			# Fortschrittsbalken nur mit ermittelter Länge möglich:
-			if clen and SETTINGS.getSetting('pref_use_pgbar') == 'true':	# mit Fortschrittsbalken 
+			if subget:											# Untertitel holen 
+				get_subtitles(fulldestpath, sub_path)			# -> subtitles (ARDundZDF addon_data)
+
+			# Fortschrittsbalken nur mit ermittelter Länge + notice=True möglich :
+			if clen and notice and SETTINGS.getSetting('pref_use_pgbar') == 'true':	# Fortschrittsbalken 
 				msg = get_chunks(url, clen, fulldestpath)
 				if msg:
 					raise Exception(msg)
 			else:
 				if os.path.exists(DL_CNT):						# Datei dl_cnt
-					with open(DL_CNT,'r+') as f:				# Anz. Downloads schreiben -> get_active_dls
+					with open(DL_CNT,'r+') as f:				# Anz. Downloads aktualisieren -> get_active_dls
 						line = f.read()
 						new_len=clen
 						if line == '' or line.startswith('0|'):	# leer / 0
@@ -5370,24 +5431,22 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 						PLog("line_start_dl: %s" % line)
 				else:
 					with open(DL_CNT,'w') as f:
-						f.write("1|%s" % str(clen))					
+						f.write("1|%s" % str(clen))				# Format: 1|123000123			
 				# new_url, msg = getRedirect(url)				# für Audiothek erforderlich
 				new_url=url										# s.o. Sammeldownloads
 				if new_url == '':
 					raise Exception("Quelle nicht gefunden")
-				urlretrieve(new_url, fulldestpath)				
+
+				urlretrieve(new_url, fulldestpath)
 				#xbmc.sleep(1000*30)	# Debug
-			if subget:											# Untertitel holen 
-				get_subtitles(fulldestpath, sub_path)
 			
-			# time.sleep(10)											# Debug
 			line=''
 			msg1 = 'Download abgeschlossen:'
 			msg2 = os.path.basename(fulldestpath) 				# Bsp. heute_Xpress.mp4
 			if notice:
 				xbmcgui.Dialog().notification(msg1,msg2,icon,4000)	# Fertig-Info
 				if os.path.exists(DL_CNT):						# Datei dl_cnt
-					with open(DL_CNT,'r+') as f:				# Anz. Downloads verringern -> get_active_dls
+					with open(DL_CNT,'r+') as f:				# Anz. Downloads verringern -> get_active_dls (epgRecord)
 						line = f.read()
 						new_len=clen
 						cnt, old_len = line.split("|")
@@ -5409,17 +5468,25 @@ def thread_getfile(textfile,pathtextfile,storetxt,url,fulldestpath,path_url_list
 							PLog("Lock_entfernt")
 							if os.path.exists(DL_CHECK):		
 								os.remove(DL_CHECK)						
-			
+							if os.path.exists(DL_CNT):
+								os.remove(DL_CNT)
 				
 	except Exception as exception:
 		PLog("thread_getfile_error:" + str(exception))
-		if os.path.exists(DL_CHECK):							# Abbruchsignal -> 	epgRecord.get_active_dls
-			os.remove(DL_CHECK)						
 		msg1 = 'Download fehlgeschlagen'
 		msg2 = 'Fehler: %s' % str(exception)		
 		if notice:
 			MyDialog(msg1, msg2, '')
+		
+	# bei Bedarf thread.join() -> epgRecord.get_active_dls (waiting Thread-End)
+	msg_thread.put((job_id, "Thread_End", thread_id))			# (job_id, "Thread_End", thread_id)
+	PLog(msg_thread.get())	 								
 
+	if os.path.exists(DL_CHECK):		
+		os.remove(DL_CHECK)						
+	if os.path.exists(DL_CNT):
+		os.remove(DL_CNT)		
+	
 	return
 
 #---------------------------
