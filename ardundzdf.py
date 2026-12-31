@@ -43,6 +43,7 @@ import datetime, time
 from datetime import timedelta
 import json				# json-Objekte
 import string
+import textwrap
 import importlib		# dyn. Laden zur Laufzeit, s. router
 
 from threading import Thread
@@ -67,7 +68,7 @@ from resources.lib.util import (
 	get_summary_pre, get_ZDFstreamlinks, get_ARDstreamlinks,
 	get_IPTVstreamlinks, get_playlist_img, MakeDetailText, GetDetailText,
 	MakeJpegNfo, textviewer, check_Setting, PlayVideo_Direct, PlayVideo,
-	sub_path_conv, PlayAudio, get_streams_from_link)
+	sub_path_conv, PlayAudio, get_streams_from_link, STRM_URL)
 import resources.lib.EPG as EPG
 import resources.lib.tools as tools
 import resources.lib.epgRecord as epgRecord

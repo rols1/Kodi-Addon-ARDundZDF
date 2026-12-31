@@ -57,7 +57,7 @@ from resources.lib.util import (
 	get_keyboard_input, get_page, get_summary_pre, home, make_filenames,
 	make_mark, repl_json_chars, seconds_translate, stringextract, textviewer,
 	time_calc_diff, time_translate, transl_json, transl_umlaute, transl_wtag,
-	unescape, up_low )
+	unescape, up_low, STRM_URL )
 
 
 # Globals

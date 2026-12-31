@@ -22,7 +22,7 @@ from __future__ import print_function		# PYTHON2-Statement -> Funktion
 
 __lazy_modules__ = [
 	"kodi_six", "kodi_six.utils", "urllib.parse", "re", "json", "ardundzdf",
-	"resources.lib.util" ]
+	"resources.lib.util", "resources.lib.EPG" ]
 
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
@@ -1136,7 +1136,7 @@ def get_epg():
 	
 	# Indices EPG_rec: 0=starttime, 1=href, 2=img, 3=sname, 4=stime,  
 	#			5=summ, 6=vonbis, 7=today_human, 8=endtime:  
-	rec = EPG.EPG(ID="3SAT", mode='OnlyNow')						# Daten holen - nur aktuelle Sendung
+	rec = resources.lib.EPG.EPG(ID="3SAT", mode='OnlyNow')						# Daten holen - nur aktuelle Sendung
 	sname=''; stime=''; summ=''; vonbis=''							# Fehler, ev. Sender EPG_ID nicht bekannt
 	title=''; tag=''
 
