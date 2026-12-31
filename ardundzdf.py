@@ -708,7 +708,7 @@ def InfoAndFilter():
 	tag = u"ARD- und ZDF-TV-Livestream-Quellen aktualisieren.\n"
 	tag = u"%sDas eingestellte Setting ([B]%s Tage[/B]) bleibt unverändert" % (tag, days)
 	fparams="&fparams={}" 
-	addDir(li=li, label=title, action="dirList", dirID="refresh_streamlinks",
+	addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.refresh_streamlinks",
 		fanart=R(FANART), thumb=R('tv-livestreams_grey.png'), tagline=tag, fparams=fparams)	
 
 	title = u"Refresh: Addon-Cache für EPG" 							# Button für EPG-Refresh
@@ -790,7 +790,7 @@ def InfoAndFilter():
 		tag = u"Bandbreite, Auflösung und weitere Einstellungen."
 		tag = u"%s\nDie Nutzung ist [B]%s-[/B]geschaltet (siehe Modul-Einstellungen von ARDundZDF)" % (tag, akt)
 		fparams="&fparams={'addon_id': '%s', 'cmd': '%s'}" % (addon_id, cmd)
-		addDir(li=li, label=title, action="dirList", dirID="open_addon",\
+		addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.open_addon",\
 			fanart=R(FANART), thumb=R("icon-inp.png"), tagline=tag, fparams=fparams)	
 			
 	
@@ -5845,7 +5845,7 @@ def DownloadTools():
 		
 	# summary =    # s.o.
 	fparams="&fparams={'settingKey': 'pref_download_path', 'mytype': '0', 'heading': '%s', 'path': '%s'}" % (title, dlpath)
-	addDir(li=li, label=title, action="dirList", dirID="DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
+	addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
 		thumb=R(ICON_DOWNL_DIR), fparams=fparams, tagline=tagline)
 
 	PLog(SETTINGS.getSetting('pref_VideoDest_path'))
@@ -5863,7 +5863,7 @@ def DownloadTools():
 	# summary =    # s.o.
 	fparams="&fparams={'settingKey': 'pref_VideoDest_path', 'mytype': '0', 'heading': '%s', 'shares': 'videos', 'path': '%s'}" %\
 		(title, movie_path)
-	addDir(li=li, label=title, action="dirList", dirID="DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
+	addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
 		thumb=R(ICON_DIR_MOVE), fparams=fparams, tagline=tagline, summary=summ)
 		
 	if mpcnt > 0:																# Videos / Podcasts?
@@ -7114,7 +7114,7 @@ def TVLiveRecordSender(title):
 		title=py2_encode(title); link=py2_encode(link);
 		fparams="&fparams={'url': '%s', 'title': '%s', 'duration': '%s', 'laenge': '%s'}" \
 			% (quote(link), quote(title), duration, laenge)
-		addDir(li=li, label=title, action="dirList", dirID="LiveRecord", fanart=R(rec[2]), thumb=img, 
+		addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.LiveRecord", fanart=R(rec[2]), thumb=img, 
 			fparams=fparams, summary=summ, tagline=tag)
 		
 	# Wechsel-Button zu den DownloadTools:	

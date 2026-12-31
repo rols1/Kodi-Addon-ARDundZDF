@@ -1101,12 +1101,12 @@ def addDir(li, label, action, dirID, fanart, thumb, fparams, summary='', tagline
 		
 		if fparams_setting_sofortstart:
 			MY_SCRIPT=xbmc.translatePath('special://home/addons/%s/ardundzdf.py' % (ADDON_ID))
-			commands.append((menu_entry, 'RunScript(%s, %s, ?action=dirList&dirID=switch_Setting%s)' \
+			commands.append((menu_entry, 'RunScript(%s, %s, ?action=dirList&dirID=resources.lib.util.switch_Setting%s)' \
 				% (MY_SCRIPT, HANDLE, fparams_setting_sofortstart)))
 				
 		if fparams_sorting:
 			MY_SCRIPT=xbmc.translatePath('special://home/addons/%s/ardundzdf.py' % (ADDON_ID))
-			commands.append((menu_entry_sort, 'RunScript(%s, %s, ?action=dirList&dirID=switch_Setting%s)' \
+			commands.append((menu_entry_sort, 'RunScript(%s, %s, ?action=dirList&dirID=resources.lib.util.switch_Setting%s)' \
 				% (MY_SCRIPT, HANDLE, fparams_sorting)))
 			
 		# Playlist	
