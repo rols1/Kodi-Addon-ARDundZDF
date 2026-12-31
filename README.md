@@ -2,19 +2,19 @@ Kodi-Addon-ARDundZDF
 ===================
 
 Addon für Kodi / XBMC (Kodi-Version von Plex-Plugin ARDundZDF).<br>
-Ab Version 2.2.5 für Kodi-Krypton, -Leia, -Matrix und -Nexus  geeignet (Python2- / Python3-kompatibel).<br>
+Geeignet für Kodi-Versionen 19 Matrix, 20 Nexus und folgende.<br>
 Mit Inhalten der Mediatheken von ARD und ZDF, 3Sat, funk, phoenix, KIKA und ZDFtivi, tageschau.de, Arte-Kategorien,
 einschließlich Live-TV mit Aufnahmefunktion (ffmpeg erforderlich), Live-Radio, ARD Sounds.<br>
 
 Download aktuelle Version: https://github.com/rols1/Kodi-Addon-ARDundZDF/releases/latest
-<b>(Kodi Matrix)</b> oder [kodinerds-Repo](https://repo.kodinerds.net) <b>(Kodi-Krypton, -Leia, -Matrix und -Nexus)</b> - siehe INSTALLATION.<br>
+<b>(Kodi Matrix)</b> oder [kodinerds-Repo](https://repo.kodinerds.net) <b>(Kodi-Matrix und -Nexus)</b> - siehe INSTALLATION.<br>
 Plex hat die Unterstützung für Plugins in seinen Client-Softwarepaketen eingestellt. Die Repos für die Plex-Versionen [Plex-Plugin-ARDMediathek2016](https://github.com/rols1/Plex-Plugin-ARDMediathek2016) und [ARDundZDF](https://github.com/rols1/ARDundZDF) habe ich im März 2022 gelöscht (dto. FlickrExplorer, TuneIn2017, Shoutcast2017).<br>
 
 <b>Classic-Version der ARD Mediathek</b>: seit Juni 2021 sind die Classic-Links nicht mehr erreichbar. Der Code im Addon wurde entfernt; im Addon ist das Menü <b>ARD Mediathek Neu</b> voreingestellt (Details siehe Funktionen).<br>
 Die Radio-Podcasts der Classic-Version wurden durch die neue Audiothek, jetzt ARD Sounds, abgelöst.<br>
 
 #### Rückmeldungen willkommen:
-Im Forum: https://www.kodinerds.net/index.php/Thread/64244-RELEASE-Kodi-Addon-ARDundZDF/  
+Im Forum: https://www.kodinerds.net/index.php/Thread/64244-RELEASE-Kodi-Addon-ARDundZDF/
 direkt: rols1@gmx.de 
 
 #### statt Handbuch: [Einstellungen des Addons - Wiki](https://github.com/rols1/Kodi-Addon-ARDundZDF/wiki)
@@ -123,14 +123,12 @@ Funktionen:
 
 
 INSTALLATION:
-===================  
-### Hinweis für ältere Kodi-Versionen (Leia, Krypton): für die Erstinstallation muss die [Krypton-Version](https://repo.kodinerds.net/index.php?action=list&scope=all&version=krypton/) auf kodinerds.net verwendet werden. Dies gilt auch für ein Downgrade einer Kodi-Matrix-Version zu Leia, Krypton.<br>
-### Achtung: der Support für Leia und Krypton läuft in 2026 aus!
+===================
+### Achtung: der Support für Leia und Krypton ist 2026 ausgelaufen!
 
 
 - <b>Nexus-Version:</b> Download der aktuellen zip-Datei ARDundZDF im [kodinerds-Repo, im Tab Kodi-Version Kodi 20 (Nexus) auswählen](https://repo.kodinerds.net/index.php?action=list&scope=all&version=nexus/) 
 - <b>Matrix-Version:</b>Download der zip-Datei [aktuelles Release](https://github.com/rols1/Kodi-Addon-ARDundZDF/releases/latest) oder Download der aktuellen zip-Datei ARDundZDF im [kodinerds-Repo, im Tab Kodi-Version Kodi 19 (Matrix) auswählen](https://repo.kodinerds.net/index.php?action=list&scope=all&version=matrix/)
-- <b>Leia-Version:</b> Download der aktuellen zip-Datei ARDundZDF im [kodinerds-Repo, im Tab Kodi-Version Kodi 17 (Krypton) auswählen](https://repo.kodinerds.net/index.php?action=list&scope=all&version=krypton/) 
 - zip-Datei mittels Kodi-Menü Addons/Addon-Browser installieren
 - nur falls die Abhängigkeit zum Modul kodi-six bemängelt wird: Download und Installation des Moduls [script.module.kodi-six.zip](https://github.com/romanvm/kodi.six/releases)
 - Addon öffen und Addon-Einstellungen nach eigenem Bedarf anpassen
