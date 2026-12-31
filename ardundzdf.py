@@ -8,7 +8,7 @@ from __future__ import print_function		# PYTHON2-Statement -> Funktion
 __lazy_modules__ = [
 	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request", "base64",
 	"shutil", "re", "datetime", "time", "json", "string", "importlib",
-	"threading", "resources.lib.updater", "resources.lib.util",
+	"threading", "resources.lib.updater", "resources.lib.util", "glob",
 	"resources.lib.EPG", "resources.lib.tools", "resources.lib.epgRecord" ]
 
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
@@ -35,6 +35,7 @@ elif PYTHON3:
 
 # Python
 import base64 			# url-Kodierung für Kontextmenüs
+import glob
 import sys				# Plattformerkennung
 import shutil			# Dateioperationen
 import re				# u.a. Reguläre Ausdrücke
