@@ -30,21 +30,23 @@
 
 from __future__ import absolute_import
 
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request",
+	"ardundzdf", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
 
-import os, sys
+import sys
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	from urllib import quote
+	from urllib2 import Request, urlopen 
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs
-	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
+	from urllib.parse import quote
+	from urllib.request import Request, urlopen
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
@@ -52,7 +54,10 @@ elif PYTHON3:
 
 
 import ardundzdf					# -> test_downloads, Main, start_script, build_Streamlists_buttons
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, MyDialog, PLog, R, addDir, blockextract, datetime,
+	get_keyboard_input, home, json, make_mark, re, repl_json_chars,
+	seconds_translate, stringextract, transl_json )
 
 ICON_MEHR 		= "icon-mehr.png"
 ICON_DIR_WATCH	= "Dir-watch.png"
@@ -103,7 +108,6 @@ def MVWSearch(title, sender, offset=0, query='', home_id='', myfunc=''):
 			# return								# Absturz nach Sofortstart-Abbruch					
 			if myfunc == '':
 				myfunc = ardundzdf.Main 
-			import importlib
 			fparams="{}"  
 			fparams = quote(fparams)
 			ardundzdf.start_script(myfunc, fparams, is_dict=False)	# Fallback zu myfunc

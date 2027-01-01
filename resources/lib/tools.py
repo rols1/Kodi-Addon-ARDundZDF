@@ -18,7 +18,7 @@ from __future__ import print_function		# PYTHON2-Statement -> Funktion
 __lazy_modules__ = [
 	"kodi_six", "kodi_six.utils", "urllib.parse", "datetime", "time",
 	"resources.lib.util", "resources.lib.EPG" ]
-	
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
@@ -27,13 +27,9 @@ import os, sys
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:					
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve 
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse , urlsplit, parse_qs 
+	from urllib import quote, unquote 
 elif PYTHON3:				
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs  
-	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
+	from urllib.parse import quote, unquote  
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:

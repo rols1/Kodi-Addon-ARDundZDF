@@ -14,36 +14,38 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request",
+	"string", "json", "re", "ardundzdf", "resources.lib.util" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
-from kodi_six.utils import py2_encode, py2_decode
+from kodi_six.utils import py2_encode
 
-import os, sys, subprocess
+import os
+import sys
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
-	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	from urllib import quote, quote_plus
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs
-	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
+	from urllib.parse import quote, quote_plus
 	try:									# https://github.com/xbmc/xbmc/pull/18345 (Matrix 19.0-alpha 2)
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
 		pass
 
 import json
-import os, sys
-import ssl
-import datetime, time
 import re				# u.a. Reguläre Ausdrücke
 import string
 
 import ardundzdf					# -> SenderLiveResolution, transl_wtag, get_query, Audio_get_sendung, ..
-from resources.lib.util import *
+from resources.lib.util import (
+	Dict, MyDialog, PLog, R, addDir, blockextract, check_AddonXml, decode_url,
+	get_ZDFstreamlinks, get_page, home, repl_json_chars, stringextract,
+	time_translate, unescape, up_low, valid_title_chars )
 
 
 # Globals

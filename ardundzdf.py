@@ -4,22 +4,29 @@
 from __future__ import absolute_import		# sucht erst top-level statt im akt. Verz. 
 from __future__ import division				# // -> int, / -> float
 from __future__ import print_function		# PYTHON2-Statement -> Funktion
+
+__lazy_modules__ = [
+	"kodi_six", "kodi_six.utils", "urllib.parse", "urllib.request", "base64",
+	"shutil", "re", "datetime", "time", "json", "string", "importlib",
+	"threading", "resources.lib.updater", "resources.lib.util", "glob",
+	"resources.lib.EPG", "resources.lib.tools", "resources.lib.epgRecord" ]
+
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
 
 # o. Auswirkung auf die unicode-Strings in PYTHON3:
 from kodi_six.utils import py2_encode, py2_decode
 
-import os, sys, subprocess 
+import os 
+import sys 
 PYTHON2 = sys.version_info.major == 2
 PYTHON3 = sys.version_info.major == 3
 if PYTHON2:
 	from urllib import quote, unquote, quote_plus, unquote_plus, urlencode, urlretrieve
-	from urllib2 import Request, urlopen, URLError 
-	from urlparse import urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	from urllib2 import Request, urlopen 
+	from urlparse import urlparse, parse_qs
 elif PYTHON3:
-	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urljoin, urlparse, urlunparse, urlsplit, parse_qs
+	from urllib.parse import quote, unquote, quote_plus, unquote_plus, urlencode, urlparse, parse_qs
 	from urllib.request import Request, urlopen, urlretrieve
-	from urllib.error import URLError
 	try:									
 		xbmc.translatePath = xbmcvfs.translatePath
 	except:
@@ -28,6 +35,7 @@ elif PYTHON3:
 
 # Python
 import base64 			# url-Kodierung für Kontextmenüs
+import glob
 import sys				# Plattformerkennung
 import shutil			# Dateioperationen
 import re				# u.a. Reguläre Ausdrücke
@@ -35,6 +43,7 @@ import datetime, time
 from datetime import timedelta
 import json				# json-Objekte
 import string
+import textwrap
 import importlib		# dyn. Laden zur Laufzeit, s. router
 
 from threading import Thread
@@ -47,7 +56,19 @@ job_id = uuid.uuid4().hex
 
 # ständige Addonmodule - Rest dyn. in router
 import resources.lib.updater as updater	
-from resources.lib.util import *
+from resources.lib.util import (
+	check_AddonXml, PLog, MyDialog, home, check_DataStores, Dict, ClearUp,
+	get_dir_size, DelEmptyDirs, up_low, addDir, get_page, getRedirect,
+	GetJsonByPath, R, RLoad, RSave, GetAttribute, repl_dop, repl_json_chars,
+	valid_title_chars, my_jsondump, mystrip, stringextract, blockextract,
+	exist_in_list, make_mark, cleanmark, cleanhtml, decode_url, unescape,
+	transl_doubleUTF8, make_filenames, wrap, transl_json, humanbytes,
+	seconds_translate, time_translate, time_to_minutes, time_calc_diff,
+	get_keyboard_input, transl_wtag, ReadFavourites, ReadTextFile,
+	get_summary_pre, get_ZDFstreamlinks, get_ARDstreamlinks,
+	get_IPTVstreamlinks, get_playlist_img, MakeDetailText, GetDetailText,
+	MakeJpegNfo, textviewer, check_Setting, PlayVideo_Direct, PlayVideo,
+	sub_path_conv, PlayAudio, get_streams_from_link, STRM_URL)
 import resources.lib.EPG as EPG
 import resources.lib.tools as tools
 import resources.lib.epgRecord as epgRecord
@@ -688,7 +709,7 @@ def InfoAndFilter():
 	tag = u"ARD- und ZDF-TV-Livestream-Quellen aktualisieren.\n"
 	tag = u"%sDas eingestellte Setting ([B]%s Tage[/B]) bleibt unverändert" % (tag, days)
 	fparams="&fparams={}" 
-	addDir(li=li, label=title, action="dirList", dirID="refresh_streamlinks",
+	addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.refresh_streamlinks",
 		fanart=R(FANART), thumb=R('tv-livestreams_grey.png'), tagline=tag, fparams=fparams)	
 
 	title = u"Refresh: Addon-Cache für EPG" 							# Button für EPG-Refresh
@@ -770,7 +791,7 @@ def InfoAndFilter():
 		tag = u"Bandbreite, Auflösung und weitere Einstellungen."
 		tag = u"%s\nDie Nutzung ist [B]%s-[/B]geschaltet (siehe Modul-Einstellungen von ARDundZDF)" % (tag, akt)
 		fparams="&fparams={'addon_id': '%s', 'cmd': '%s'}" % (addon_id, cmd)
-		addDir(li=li, label=title, action="dirList", dirID="open_addon",\
+		addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.open_addon",\
 			fanart=R(FANART), thumb=R("icon-inp.png"), tagline=tag, fparams=fparams)	
 			
 	
@@ -5825,7 +5846,7 @@ def DownloadTools():
 		
 	# summary =    # s.o.
 	fparams="&fparams={'settingKey': 'pref_download_path', 'mytype': '0', 'heading': '%s', 'path': '%s'}" % (title, dlpath)
-	addDir(li=li, label=title, action="dirList", dirID="DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
+	addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
 		thumb=R(ICON_DOWNL_DIR), fparams=fparams, tagline=tagline)
 
 	PLog(SETTINGS.getSetting('pref_VideoDest_path'))
@@ -5843,7 +5864,7 @@ def DownloadTools():
 	# summary =    # s.o.
 	fparams="&fparams={'settingKey': 'pref_VideoDest_path', 'mytype': '0', 'heading': '%s', 'shares': 'videos', 'path': '%s'}" %\
 		(title, movie_path)
-	addDir(li=li, label=title, action="dirList", dirID="DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
+	addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.DirectoryNavigator", fanart=R(ICON_DOWNL_DIR), 
 		thumb=R(ICON_DIR_MOVE), fparams=fparams, tagline=tagline, summary=summ)
 		
 	if mpcnt > 0:																# Videos / Podcasts?
@@ -7094,7 +7115,7 @@ def TVLiveRecordSender(title):
 		title=py2_encode(title); link=py2_encode(link);
 		fparams="&fparams={'url': '%s', 'title': '%s', 'duration': '%s', 'laenge': '%s'}" \
 			% (quote(link), quote(title), duration, laenge)
-		addDir(li=li, label=title, action="dirList", dirID="LiveRecord", fanart=R(rec[2]), thumb=img, 
+		addDir(li=li, label=title, action="dirList", dirID="resources.lib.util.LiveRecord", fanart=R(rec[2]), thumb=img, 
 			fparams=fparams, summary=summ, tagline=tag)
 		
 	# Wechsel-Button zu den DownloadTools:	
